@@ -2785,7 +2785,7 @@ function dataLocalDeDate(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1)
 function fmt(v){return(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2});}
 function toast(msg,type){const t=document.getElementById('toast'); t.textContent=msg; t.className='toast show '+type; setTimeout(()=>{t.className='toast';},2800);}
 
-window.addEventListener('load', () => { setTimeout(initFirebaseListeners, 500); });
+// Os dados só são buscados depois do login (initFirebaseListeners em onAuthStateChanged).
 
 // ══ STUBS LOGIN (antes do HTML) ══
 function fazerLogin(){
@@ -2853,6 +2853,7 @@ auth.onAuthStateChanged(async user=>{
       const perfil = await db.collection('usuarios').doc(user.uid).get();
       const eq = EQUIPE_SOLAR.find(e => e.email === user.email);
 
+      if (perfil.exists && perfil.data().desativado) toast('Seu acesso foi desativado. Fale com o administrador.', 'er');
       if (perfil.exists && !perfil.data().desativado) {
         nomeUsuario = perfil.data().nome || eq?.nome || user.email;
         const isAdminEmail = ['icarocaio18@gmail.com','shelydamachado@solarmachadoeng.com.br','brendavirna@hotmail.com','projetos@solarmachado.com.br'].includes(user.email);
@@ -2885,6 +2886,7 @@ auth.onAuthStateChanged(async user=>{
         if (btnTabI) btnTabI.style.display = 'block';
       }
     } catch(e) {
+      if (e && e.code === 'permission-denied') toast('Seu acesso não está liberado. Peça ao administrador.', 'er');
       const eq = EQUIPE_SOLAR.find(e => e.email === user.email);
       nomeUsuario = eq?.nome || user.email;
       window._nomeUsuarioLogado = nomeUsuario;
