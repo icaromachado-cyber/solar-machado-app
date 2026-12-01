@@ -371,7 +371,6 @@ tr:hover td{background:#f8f9fd}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 </head>
 <body>
@@ -524,71 +523,6 @@ tr:hover td{background:#f8f9fd}
 </div>
 
 
-<!-- MODAL MOVIMENTAÇÃO -->
-<div class="mo" id="mo-import-plan">
-  <div class="mbox" style="max-width:640px">
-    <div class="mhdr"><h3>Importar planilha financeira</h3><button class="mcls" onclick="closeMo('mo-import-plan')" aria-label="Fechar">✕</button></div>
-    <div class="mbdy" id="imp-corpo"></div>
-    <div class="mftr">
-      <button class="btn btn-g" onclick="closeMo('mo-import-plan')">Cancelar</button>
-      <button class="btn btn-p" id="imp-btn-ok" onclick="confirmarImportacaoPlanilha()">Importar</button>
-    </div>
-  </div>
-</div>
-<div class="mo" id="mo-mov">
-  <div class="mbox" style="max-width:520px">
-    <div class="mhdr">
-      <h3 id="mov-titulo">Nova Movimentação</h3>
-      <button class="mcls" onclick="closeMo('mo-mov')">✕</button>
-    </div>
-    <div class="mbdy">
-      <div class="fg">
-        <div class="fgrp"><label>Data *</label><input type="date" id="mov-data"></div>
-        <div class="fgrp"><label>Tipo *</label>
-          <select id="mov-tipo">
-            <option value="Entrada">Entrada</option>
-            <option value="Saída">Saída</option>
-            <option value="Entrada Prevista">Entrada Prevista</option>
-            <option value="Saída Prevista">Saída Prevista</option>
-          </select>
-        </div>
-        <div class="fgrp"><label>Valor (R$) *</label>
-          <input type="number" id="mov-valor" placeholder="0,00" step="0.01" min="0">
-        </div>
-        <div class="fgrp"><label>Categoria</label>
-          <select id="mov-categoria">
-            <option value="">Sem categoria</option>
-            <option value="Custos FIXO">Custos Fixo</option>
-            <option value="Custo Variado">Custo Variado</option>
-            <option value="Investimento">Investimento</option>
-            <option value="Prolabore">Prolabore</option>
-            <option value="Imposto">Imposto</option>
-            <option value="Comissão">Comissão</option>
-            <option value="Sistema Solar">Sistema Solar</option>
-            <option value="Mão de Obra">Mão de Obra</option>
-            <option value="Material">Material</option>
-          </select>
-        </div>
-        <div class="fgrp full"><label>Descrição *</label>
-          <input type="text" id="mov-desc" placeholder="Ex: Prolabore Ícaro">
-        </div>
-        <div class="fgrp full"><label>Cliente / Referência</label>
-          <input type="text" id="mov-ref" placeholder="Nome do cliente ou referência">
-        </div>
-        <div class="fgrp full"><label>Observações</label>
-          <textarea id="mov-obs" rows="2"></textarea>
-        </div>
-      </div>
-    </div>
-    <div class="mftr" style="justify-content:space-between;align-items:center">
-      <button id="btn-excluir-mov" onclick="excluirMovimentacao()" style="display:none;background:#fdf0ec;border:1.5px solid #f5b8a0;color:#D85A30;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600">🗑 Excluir</button>
-      <div style="display:flex;gap:8px;margin-left:auto">
-        <button class="btn btn-g" onclick="closeMo('mo-mov')">Cancelar</button>
-        <button class="btn btn-p" onclick="salvarMovimentacao()">Salvar</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 <!-- MODAL USUÁRIOS -->
 <div id="mo-usuarios" class="mo" style="display:none">
@@ -624,7 +558,6 @@ tr:hover td{background:#f8f9fd}
 
 
 
-    <!-- PAGE FINANCEIRO -->
 
 <!-- MODAL NOTIFICAÇÃO CHAMADOS -->
 <div id="mo-notif-visitas" onclick="if(event.target===this)fecharNotifVisitas()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:flex-start;justify-content:center;padding-top:60px;cursor:pointer">
@@ -728,10 +661,6 @@ tr:hover td{background:#f8f9fd}
     </div>
     <div class="ni" onclick="go('procuracoes');toggleMenu(false)">
       <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19.5 7.5a2.1 2.1 0 00-3-3L5 16zM14 6l4 4"/></svg></div><span>Procurações</span>
-    </div>
-    <div class="nav-sec" id="sep-financeiro" style="display:none">Financeiro</div>
-    <div class="ni" id="nav-financeiro" onclick="go('financeiro');toggleMenu(false)" style="display:none">
-      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 00-2.5-1.5c-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2A2.7 2 0 019.5 15M12 6v2M12 16v2"/></svg></div><span>Financeiro</span>
     </div>
   </nav>
   <div class="sb-foot">
@@ -1401,71 +1330,6 @@ tr:hover td{background:#f8f9fd}
       </div>
     </div>
 
-    <!-- PAGE FINANCEIRO -->
-    <div id="page-financeiro" class="page">
-      <div class="ph" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-        <div>
-          <h1 style="font-size:20px;font-weight:700;color:var(--az)">Financeiro</h1>
-          <p style="font-size:13px;color:var(--txts);margin-top:2px">Controle de entradas e saídas</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button class="btn btn-p" onclick="openModalMovimentacao()" style="padding:8px 16px">+ Registro</button>
-          <button id="btn-importar-fin" onclick="abrirImportadorPlanilha()" class="btn btn-y" style="display:none">Importar planilha</button><input type="file" id="imp-file" accept=".xlsx" style="display:none" onchange="lerPlanilhaFinanceira(event)">
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
-        <select id="fin-filtro-ano" onchange="renderFinanceiro()" style="padding:7px 11px;border:1px solid var(--cz2);border-radius:8px;font-size:13px">
-          <option value="2026">2026</option>
-          <option value="2025">2025</option>
-          <option value="">Todos os anos</option>
-        </select>
-        <select id="fin-filtro-mes" onchange="renderFinanceiro()" style="padding:7px 11px;border:1px solid var(--cz2);border-radius:8px;font-size:13px">
-          <option value="">Todos os meses</option>
-          <option value="01">Janeiro</option><option value="02">Fevereiro</option>
-          <option value="03">Março</option><option value="04">Abril</option>
-          <option value="05">Maio</option><option value="06">Junho</option>
-          <option value="07">Julho</option><option value="08">Agosto</option>
-          <option value="09">Setembro</option><option value="10">Outubro</option>
-          <option value="11">Novembro</option><option value="12">Dezembro</option>
-        </select>
-        <select id="fin-filtro-tipo" onchange="renderFinanceiro()" style="padding:7px 11px;border:1px solid var(--cz2);border-radius:8px;font-size:13px">
-          <option value="">Todos os tipos</option>
-          <option value="Entrada">Entradas</option>
-          <option value="Saída">Saídas</option>
-          <option value="Saída Prevista">Saída Prevista</option>
-          <option value="Entrada Prevista">Entrada Prevista</option>
-        </select>
-      </div>
-      <div id="fin-kpis" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:20px"></div>
-      <div class="card" style="margin-bottom:18px">
-        <div class="ph" style="margin-bottom:10px"><h2>Fluxo de Caixa Mensal</h2></div>
-        <div style="height:220px"><canvas id="fin-chart-mensal"></canvas></div>
-      </div>
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-          <h2 style="font-size:15px;font-weight:700;color:var(--az)">Movimentações</h2>
-          <input type="text" id="fin-busca" placeholder="Buscar..." oninput="renderFinanceiro()" style="padding:6px 11px;border:1px solid var(--cz2);border-radius:7px;font-size:13px;width:200px">
-        </div>
-        <div style="overflow-x:auto">
-          <table style="width:100%;border-collapse:collapse;font-size:13px">
-            <thead>
-              <tr style="background:var(--az);color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.4px">
-                <th style="padding:8px 10px;text-align:left">Data</th>
-                <th style="padding:8px 10px;text-align:left">Tipo</th>
-                <th style="padding:8px 10px;text-align:left">Descrição</th>
-                <th style="padding:8px 10px;text-align:left">Categoria</th>
-                <th style="padding:8px 10px;text-align:right">Valor</th>
-                <th style="padding:8px 10px;text-align:center">Ação</th>
-              </tr>
-            </thead>
-            <tbody id="fin-tbody"></tbody>
-          </table>
-        </div>
-        <div id="fin-empty" style="text-align:center;padding:30px;color:var(--txts);display:none">
-          Nenhuma movimentação encontrada.
-        </div>
-      </div>
-    </div>
 
 
     <!-- PAGE AGENDA -->
@@ -2061,8 +1925,6 @@ function initFirebaseListeners() {
   // Carregar tabela de preços do Firestore
   carregarTabelaFirestore();
   carregarTabelaAmpliacaoFirestore();
-  // Iniciar listener financeiro
-  initFinanceiroListener();
   initAgendaListener();
   initOrcamentosListener();
   initOrcamentosWallboxListener();
@@ -2125,7 +1987,7 @@ function go(p) {
   document.querySelectorAll('.ni').forEach(x => x.classList.remove('on'));
   document.getElementById('page-' + p)?.classList.add('on');
   window.scrollTo(0,0);
-  const titles = {procuracoes:'Procurações',dash:'Dashboard',pipeline:'Pipeline',projetos:'Projetos',chamados:'Chamados',leituras:'Leituras',mapa:'Mapa de Clientes',propostas:'Propostas',wallbox:'Orçamento Wallbox',historico:'Histórico',historicoWallbox:'Histórico Wallbox',financeiro:'Financeiro',agenda:'Agenda',relatorio:'Relatório Diário',contratos:'Contratos'};
+  const titles = {procuracoes:'Procurações',dash:'Dashboard',pipeline:'Pipeline',projetos:'Projetos',chamados:'Chamados',leituras:'Leituras',mapa:'Mapa de Clientes',propostas:'Propostas',wallbox:'Orçamento Wallbox',historico:'Histórico',historicoWallbox:'Histórico Wallbox',agenda:'Agenda',relatorio:'Relatório Diário',contratos:'Contratos'};
   document.getElementById('tb-title').textContent = titles[p]||p;
   // Destacar item ativo na sidebar
   document.querySelectorAll('.ni').forEach(n => {
@@ -2139,7 +2001,6 @@ function go(p) {
   if(p==='mapa') setTimeout(()=>{iniciarLeafletMap();renderMapa();renderLocManager();},50);
   if(p==='propostas') atualizarPreview();
   if(p==='wallbox') atualizarPreviewWallbox();
-  if(p==='financeiro') setTimeout(renderFinanceiro, 100);
   if(p==='agenda') setTimeout(renderAgenda, 50);
   if(p==='relatorio'){
     const relData=document.getElementById('rel-data');
@@ -2951,15 +2812,6 @@ document.addEventListener('DOMContentLoaded',function(){
 
 // ══ AUTH ══
 let usuarioAtual=null;
-// Financeiro: item do menu só para Ícaro, Raiane e Brenda
-const FIN_USERS = ["icarocaio18@gmail.com", "shelydamachado@solarmachadoeng.com.br", "brendavirna@hotmail.com"];
-function _mostrarNavFinanceiro(email) {
-  const ok = FIN_USERS.includes((email || '').toLowerCase());
-  const nav = document.getElementById('nav-financeiro'), sep = document.getElementById('sep-financeiro');
-  if (nav) nav.style.display = ok ? 'flex' : 'none';
-  if (sep) sep.style.display = ok ? 'block' : 'none';
-  return ok;
-}
 
 let isAdmin=false;
 const auth=firebase.auth();
@@ -3031,15 +2883,6 @@ auth.onAuthStateChanged(async user=>{
         document.getElementById('btn-usuarios').style.display = 'block';
         const btnTabI = document.getElementById('btn-editar-tabela');
         if (btnTabI) btnTabI.style.display = 'block';
-      }
-      // Financeiro: acesso restrito a Ícaro, Raiane e Brenda
-      if (_mostrarNavFinanceiro(user.email)) {
-        // Importar planilha: só a conta do Ícaro
-        if (_impPermitido()) {
-          const btnImp = document.getElementById('btn-importar-fin');
-          if (btnImp) btnImp.style.display = 'block';
-        }
-      } else {
       }
     } catch(e) {
       const eq = EQUIPE_SOLAR.find(e => e.email === user.email);
@@ -4541,345 +4384,6 @@ async function excluirChamadoDireto(id) {
   } catch(e) {
     toast('Erro ao excluir: ' + e.message, 'er');
   }
-}
-
-// ══════════════════════════════════
-// MÓDULO FINANCEIRO
-// ══════════════════════════════════
-let MOVIMENTACOES = [];
-let editMovId = null;
-let _finChart = null;
-
-// Inicializar listener Firestore
-function initFinanceiroListener() {
-  if (typeof db === 'undefined') return;
-  db.collection('movimentacoes').orderBy('data','desc').onSnapshot(snap => {
-    MOVIMENTACOES = snap.docs.map(d => ({id: d.id, ...d.data()}));
-    if (document.getElementById('page-financeiro')?.classList.contains('on'))
-      renderFinanceiro();
-  });
-}
-
-// Renderizar painel financeiro
-function renderFinanceiro() {
-  const ano  = document.getElementById('fin-filtro-ano')?.value  || '';
-  const mes  = document.getElementById('fin-filtro-mes')?.value  || '';
-  const tipo = document.getElementById('fin-filtro-tipo')?.value || '';
-  const busca= (document.getElementById('fin-busca')?.value || '').toLowerCase();
-
-  let movs = [...MOVIMENTACOES];
-
-  // Filtros
-  if (ano)  movs = movs.filter(m => (m.data||'').startsWith(ano));
-  if (mes)  movs = movs.filter(m => (m.data||'').slice(5,7) === mes);
-  if (tipo) movs = movs.filter(m => m.tipo === tipo);
-  if (busca) movs = movs.filter(m =>
-    (m.desc||'').toLowerCase().includes(busca) ||
-    (m.ref||'').toLowerCase().includes(busca)  ||
-    (m.categoria||'').toLowerCase().includes(busca)
-  );
-
-  // KPIs
-  const entradas    = movs.filter(m=>m.tipo==='Entrada').reduce((s,m)=>s+(m.valor||0),0);
-  const saidas      = movs.filter(m=>m.tipo==='Saída').reduce((s,m)=>s+(m.valor||0),0);
-  const entPrev     = movs.filter(m=>m.tipo==='Entrada Prevista').reduce((s,m)=>s+(m.valor||0),0);
-  const saidPrev    = movs.filter(m=>m.tipo==='Saída Prevista').reduce((s,m)=>s+(m.valor||0),0);
-  const saldo       = entradas - saidas;
-  const saldoPrev   = saldo + entPrev - saidPrev;
-
-  const kpiEl = document.getElementById('fin-kpis');
-  if (kpiEl) kpiEl.innerHTML = [
-    {label:'Total Entradas', valor:entradas,     cor:'#1D9E75', icon:'📥'},
-    {label:'Total Saídas',   valor:saidas,        cor:'#D85A30', icon:'📤'},
-    {label:'Saldo Atual',    valor:saldo,         cor:saldo>=0?'#2E3486':'#D85A30', icon:'💰'},
-    {label:'Saldo Previsto', valor:saldoPrev,     cor:saldoPrev>=0?'#5b67d8':'#f97316', icon:'🔮'},
-  ].map(k=>`
-    <div style="background:#fff;border-radius:12px;padding:16px;border:1px solid #e4e3dc">
-      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--txts);margin-bottom:6px">${k.icon} ${k.label}</div>
-      <div style="font-size:22px;font-weight:800;color:${k.cor}">R$ ${Math.abs(k.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}</div>
-      ${k.valor<0?'<div style="font-size:10px;color:#D85A30;margin-top:2px">⚠ Negativo</div>':''}
-    </div>
-  `).join('');
-
-  // Gráfico mensal
-  renderFinChart(ano||'2026');
-
-  // Tabela
-  const tbody = document.getElementById('fin-tbody');
-  const emptyEl = document.getElementById('fin-empty');
-  if (!tbody) return;
-
-  // Ordenar por data desc
-  movs.sort((a,b)=>(b.data||'').localeCompare(a.data||''));
-
-  if (!movs.length) {
-    tbody.innerHTML = '';
-    if (emptyEl) emptyEl.style.display = 'block';
-    return;
-  }
-  if (emptyEl) emptyEl.style.display = 'none';
-
-  const TIPO_STYLE = {
-    'Entrada':        {bg:'#e8f8ef',cor:'#1D9E75',icon:'↑'},
-    'Saída':          {bg:'#fdecea',cor:'#D85A30',icon:'↓'},
-    'Entrada Prevista':{bg:'#e8f8ef',cor:'#5aaa7a',icon:'↑~'},
-    'Saída Prevista': {bg:'#fff3cd',cor:'#f59e0b',icon:'↓~'},
-  };
-
-  tbody.innerHTML = movs.map((m,i)=>{
-    const st = TIPO_STYLE[m.tipo] || {bg:'#f0f0f0',cor:'#888',icon:'?'};
-    const isPrev = m.tipo?.includes('Prevista');
-    return `<tr style="border-bottom:1px solid #f0efe8;${isPrev?'opacity:.7':''}">
-      <td style="padding:9px 10px;font-size:12px;color:var(--txts);white-space:nowrap">${m.data?m.data.split('-').reverse().join('/'):'-'}</td>
-      <td style="padding:9px 10px">
-        <span style="background:${st.bg};color:${st.cor};padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600">${st.icon} ${m.tipo}</span>
-      </td>
-      <td style="padding:9px 10px;font-size:12.5px;max-width:260px">
-        <div style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.desc||'-'}</div>
-        ${m.ref?`<div style="font-size:11px;color:var(--txts)">${m.ref}</div>`:''}
-      </td>
-      <td style="padding:9px 10px"><span style="font-size:11px;color:var(--txts)">${m.categoria||'—'}</span></td>
-      <td style="padding:9px 10px;text-align:right;font-weight:700;font-size:13px;color:${st.cor};white-space:nowrap">
-        R$ ${(m.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}
-      </td>
-      <td style="padding:9px 10px;text-align:center">
-        <button onclick="editarMovimentacao('${m.id}')" style="background:var(--azs);border:1px solid #b5d4f4;color:var(--az);border-radius:5px;padding:3px 10px;cursor:pointer;font-size:11px">✎</button>
-      </td>
-    </tr>`;
-  }).join('');
-}
-
-// Gráfico fluxo de caixa mensal
-function renderFinChart(ano) {
-  const ctx = document.getElementById('fin-chart-mensal');
-  if (!ctx) return;
-  if (_finChart) { _finChart.destroy(); _finChart = null; }
-
-  const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-  const movAno = MOVIMENTACOES.filter(m=>(m.data||'').startsWith(ano||new Date().getFullYear()));
-
-  const entradas = MESES.map((_,i)=>{
-    const mes = String(i+1).padStart(2,'0');
-    return movAno.filter(m=>m.tipo==='Entrada'&&(m.data||'').slice(5,7)===mes).reduce((s,m)=>s+(m.valor||0),0);
-  });
-  const saidas = MESES.map((_,i)=>{
-    const mes = String(i+1).padStart(2,'0');
-    return movAno.filter(m=>m.tipo==='Saída'&&(m.data||'').slice(5,7)===mes).reduce((s,m)=>s+(m.valor||0),0);
-  });
-  const saldos = entradas.map((e,i)=>e-saidas[i]);
-
-  _finChart = new Chart(ctx, {
-    type:'bar',
-    data:{
-      labels: MESES,
-      datasets:[
-        {label:'Entradas',data:entradas,backgroundColor:'rgba(29,158,117,.7)',borderRadius:4},
-        {label:'Saídas',  data:saidas,  backgroundColor:'rgba(216,90,48,.7)', borderRadius:4},
-        {type:'line',label:'Saldo',data:saldos,borderColor:'#2E3486',backgroundColor:'transparent',tension:.3,pointRadius:3,borderWidth:2},
-      ]
-    },
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{position:'top',labels:{font:{size:11},padding:12}}},
-      scales:{y:{beginAtZero:true,ticks:{callback:v=>'R$ '+v.toLocaleString('pt-BR')}}}
-    }
-  });
-}
-
-// Modal nova movimentação
-function openModalMovimentacao() {
-  editMovId = null;
-  document.getElementById('mov-titulo').textContent = 'Nova Movimentação';
-  document.getElementById('mov-data').value = hojeLocal();
-  document.getElementById('mov-tipo').value = 'Entrada';
-  document.getElementById('mov-valor').value = '';
-  document.getElementById('mov-desc').value = '';
-  document.getElementById('mov-ref').value = '';
-  document.getElementById('mov-obs').value = '';
-  document.getElementById('mov-categoria').value = '';
-  const btnEx = document.getElementById('btn-excluir-mov');
-  if (btnEx) btnEx.style.display = 'none';
-  document.getElementById('mo-mov').style.display = 'flex';
-}
-
-function editarMovimentacao(id) {
-  const m = MOVIMENTACOES.find(x=>x.id===id);
-  if (!m) return;
-  editMovId = id;
-  document.getElementById('mov-titulo').textContent = 'Editar Movimentação';
-  document.getElementById('mov-data').value = m.data || '';
-  document.getElementById('mov-tipo').value = m.tipo || 'Entrada';
-  document.getElementById('mov-valor').value = m.valor || 0;
-  document.getElementById('mov-desc').value = m.desc || '';
-  document.getElementById('mov-ref').value = m.ref || '';
-  document.getElementById('mov-obs').value = m.obs || '';
-  document.getElementById('mov-categoria').value = m.categoria || '';
-  const btnEx = document.getElementById('btn-excluir-mov');
-  if (btnEx) btnEx.style.display = 'block';
-  document.getElementById('mo-mov').style.display = 'flex';
-}
-
-async function salvarMovimentacao() {
-  const g = id => document.getElementById(id)?.value || '';
-  const data = g('mov-data');
-  const tipo = g('mov-tipo');
-  const valor = parseFloat(g('mov-valor')) || 0;
-  const desc = g('mov-desc');
-  if (!data || !tipo || !desc) { toast('Preencha data, tipo e descrição.','er'); return; }
-
-  const obj = {
-    data, tipo, valor, desc,
-    ref: g('mov-ref'),
-    obs: g('mov-obs'),
-    categoria: g('mov-categoria'),
-    criadoEm: firebase.firestore.FieldValue.serverTimestamp()
-  };
-
-  try {
-    if (editMovId) {
-      await db.collection('movimentacoes').doc(editMovId).update(obj);
-      toast('✅ Movimentação atualizada!', 'ok');
-    } else {
-      await db.collection('movimentacoes').add(obj);
-      toast('✅ Movimentação registrada!', 'ok');
-    }
-    closeMo('mo-mov');
-  } catch(e) {
-    toast('Erro: ' + e.message, 'er');
-  }
-}
-
-async function excluirMovimentacao() {
-  if (!editMovId) return;
-  if (!confirm('Excluir esta movimentação?')) return;
-  try {
-    await db.collection('movimentacoes').doc(editMovId).delete();
-    toast('✅ Excluído.', 'ok');
-    closeMo('mo-mov');
-  } catch(e) {
-    toast('Erro: ' + e.message, 'er');
-  }
-}
-
-// ══ IMPORTAR MOVIMENTAÇÕES DA PLANILHA ══
-// ══════════════════════════════════
-// IMPORTAÇÃO DA PLANILHA FINANCEIRA
-// A planilha é a única fonte: o arquivo é lido no navegador e nada dela fica no código.
-// ══════════════════════════════════
-let _impSheets = [];
-const IMPORTA_PLANILHA_EMAIL = 'icarocaio18@gmail.com';
-function _impPermitido() { return (usuarioAtual?.email || '').toLowerCase() === IMPORTA_PLANILHA_EMAIL; }
-function abrirImportadorPlanilha() {
-  if (!_impPermitido()) { toast('A importação da planilha está liberada só para a conta do Ícaro.', 'er'); return; }
-  const f = document.getElementById('imp-file'); f.value = ''; f.click();
-}
-function _impHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
-function _impBase(m) { return (m.dataEstimada ? 'sem-data' : m.data) + '|' + m.tipo + '|' + m.valor.toFixed(2) + '|' + m.desc.toLowerCase().replace(/\s+/g, ' ').trim(); }
-function _impData(v) {
-  if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000); return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()]; }
-  const m = String(v || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? [+m[3], +m[2], +m[1]] : null;
-}
-function _impValor(v) {
-  if (typeof v === 'number') return v;
-  const t = String(v || '').replace(/[^\d,.-]/g, ''); if (!t) return NaN;
-  return parseFloat(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t);
-}
-async function lerPlanilhaFinanceira(ev) {
-  const arq = ev.target.files[0]; if (!arq) return;
-  if (typeof XLSX === 'undefined') { toast('A biblioteca de planilhas não carregou. Recarregue a página.', 'er'); return; }
-  try {
-    const wb = XLSX.read(await arq.arrayBuffer(), { type: 'array' });
-    _impSheets = [];
-    wb.SheetNames.forEach(nome => {
-      if (!/financeiro/i.test(nome)) return;
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[nome], { header: 1, raw: true, defval: null });
-      const ano = (nome.match(/(\d{4})/) || [])[1] ? +nome.match(/(\d{4})/)[1] : null;
-      const movs = [], corrigidas = [], puladas = [], inferidas = [];
-      const hoje = new Date(); // linhas sem data vão para o fim do mês atual (mês vigente)
-      rows.forEach(r => {
-        const tm = String(r[2] || '').trim().match(/^(entrada|sa[ií]da)(\s+prevista)?$/i);
-        if (!tm) return;
-        const tipoRaw = (/^entrada/i.test(tm[1]) ? 'Entrada' : 'Saída') + (tm[2] ? ' Prevista' : '');
-        let dt = _impData(r[0]); const valor = _impValor(r[3]); const desc = String(r[4] || '').trim();
-        if (/^(entrada|sa[ií]da)s?\s+ano\s+de\b/i.test(desc)) return;
-        let inferida = false;
-        if (!dt && desc && isFinite(valor) && valor > 0) { dt = [hoje.getFullYear(), hoje.getMonth() + 1, new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate()]; inferida = true; }
-        const falta = [!dt && 'data', (!isFinite(valor) || valor <= 0) && 'valor', !desc && 'descrição'].filter(Boolean);
-        if (falta.length) { if (desc) puladas.push(tipoRaw + ' · ' + desc.slice(0, 45) + ' (sem ' + falta.join(' e ') + ')'); return; }
-        let [y, mo, d] = dt;
-        const ultimo = new Date(Date.UTC(y > 1900 ? y : (ano || 2025), mo, 0)).getUTCDate();
-        if (!inferida && d > ultimo) { corrigidas.push(desc.slice(0, 40) + ' (dia ' + d + '/' + mo + ' não existe → ' + ultimo + '/' + mo + ')'); d = ultimo; }
-        if (!inferida && ano && Math.abs(y - ano) > 1) { corrigidas.push(desc.slice(0, 40) + ' (' + d + '/' + mo + '/' + y + ' → ' + ano + ')'); y = ano; }
-        if (inferida) inferidas.push(tipoRaw + ' · ' + desc.slice(0, 40) + ' → ' + d + '/' + mo + '/' + y);
-        const cls = String(r[5] || '').trim();
-        const cat = /custos? fixo/i.test(cls) ? 'Custos FIXO' : /custo variado/i.test(cls) ? 'Custo Variado' : /prolabore|pró-labore/i.test(desc) ? 'Prolabore' : cls ? 'Sistema Solar' : '';
-        movs.push({ data: y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0'), tipo: tipoRaw, valor: Math.round(valor * 100) / 100, desc,
-          ref: cat === 'Sistema Solar' ? cls : '', categoria: cat, obs: String(r[6] || '').trim(), ...(inferida ? { dataEstimada: true } : {}) });
-      });
-      if (movs.length) _impSheets.push({ nome, movs, corrigidas, puladas, inferidas, marcada: /^\d{4}\s+financeiro$/i.test(nome.trim()) });
-    });
-    if (!_impSheets.length) { toast('Não encontrei abas financeiras nessa planilha.', 'er'); return; }
-    _impRender(); document.getElementById('mo-import-plan').classList.add('open');
-  } catch (e) { toast('Não consegui ler a planilha: ' + e.message, 'er'); }
-}
-// Resolve o que será gravado: junta as abas marcadas sem duplicar linhas repetidas entre abas
-function _impPlano() {
-  const base = new Map(), docs = [];
-  _impSheets.filter(s => s.marcada).forEach(sh => {
-    const local = new Map();
-    sh.movs.forEach(m => { const b = _impBase(m); const n = local.get(b) || 0; local.set(b, n + 1);
-      if (n >= (base.get(b) || 0)) { docs.push({ id: 'pl_' + _impHash(b) + '_' + n, m }); }
-    });
-    local.forEach((n, b) => base.set(b, Math.max(base.get(b) || 0, n)));
-  });
-  const existentes = new Set((MOVIMENTACOES || []).map(x => x.id));
-  const novas = docs.filter(d => !existentes.has(d.id)).length;
-  const bases = new Set(docs.map(d => _impBase(d.m)));
-  const antigas = (MOVIMENTACOES || []).filter(x => x.importado === true && !String(x.id).startsWith('pl_'));
-  const antigasForaPlanilha = antigas.filter(x => !bases.has(_impBase({ data: x.data, tipo: x.tipo, valor: Number(x.valor) || 0, desc: x.desc || '' }))).length;
-  return { docs, novas, atualizadas: docs.length - novas, antigas, antigasForaPlanilha };
-}
-function _impRender() {
-  const p = _impPlano();
-  const soma = t => p.docs.filter(d => d.m.tipo === t).reduce((s, d) => s + d.m.valor, 0);
-  const ent = soma('Entrada'), sai = soma('Saída'), entP = soma('Entrada Prevista'), saiP = soma('Saída Prevista');
-  const nPrev = p.docs.filter(d => d.m.tipo.includes('Prevista')).length;
-  const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  const corr = _impSheets.filter(s => s.marcada).flatMap(s => s.corrigidas);
-  const pul = _impSheets.filter(s => s.marcada).flatMap(s => s.puladas);
-  const inf = _impSheets.filter(s => s.marcada).flatMap(s => s.inferidas);
-  document.getElementById('imp-corpo').innerHTML =
-    '<p style="font-size:13px;color:var(--txts);margin-bottom:12px">Marque as abas que valem. A aba "Financeiro - Geral" costuma ser uma versão antiga das abas por ano.</p>' +
-    _impSheets.map((s, i) => '<label style="display:flex;gap:10px;align-items:center;padding:8px 0;font-size:13.5px;cursor:pointer"><input type="checkbox" ' + (s.marcada ? 'checked' : '') + ' onchange="_impSheets[' + i + '].marcada=this.checked;_impRender()"> <span style="flex:1"><b>' + s.nome + '</b></span><span style="color:var(--txts)">' + s.movs.length + ' linhas</span></label>').join('') +
-    '<div style="border-top:1px solid var(--ln);margin:12px 0;padding-top:12px;font-size:13.5px;line-height:1.7">' +
-    '<div><b>' + p.docs.length + '</b> movimentações: <b>' + p.novas + '</b> novas e <b>' + p.atualizadas + '</b> já importadas</div>' +
-    '<div>Entradas <b style="color:var(--ok)">' + brl(ent) + '</b> · Saídas <b style="color:var(--er)">' + brl(sai) + '</b> · Saldo <b>' + brl(ent - sai) + '</b></div>' +
-    (nPrev ? '<div style="color:var(--txts)">Inclui <b>' + nPrev + '</b> previstas (ainda não aconteceram): entradas ' + brl(entP) + ' · saídas ' + brl(saiP) + '. Elas não entram nos totais acima.</div>' : '') +
-    (corr.length ? '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--warn)">' + corr.length + ' datas com ano errado foram corrigidas</summary><div style="font-size:12px;color:var(--txts);padding:6px 0">' + corr.slice(0, 12).join('<br>') + (corr.length > 12 ? '<br>…' : '') + '</div></details>' : '') +
-    (inf.length ? '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--warn)">' + inf.length + ' linhas sem data foram para o fim do mês atual</summary><div style="font-size:12px;color:var(--txts);padding:6px 0;max-height:140px;overflow:auto">' + inf.join('<br>') + '</div></details>' : '') +
-    (pul.length ? '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--warn)">' + pul.length + ' linhas ficaram de fora por falta de data ou valor</summary><div style="font-size:12px;color:var(--txts);padding:6px 0;max-height:140px;overflow:auto">' + pul.join('<br>') + '<br><i>Complete na planilha e importe de novo: o que já foi importado não duplica.</i></div></details>' : '') +
-    '</div>' +
-    (p.antigas.length ? '<label style="display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:8px;background:var(--warn2);font-size:13px;cursor:pointer"><input type="checkbox" id="imp-subst" ' + (p.antigasForaPlanilha === 0 ? 'checked' : '') + ' style="margin-top:3px"><span>Remover as <b>' + p.antigas.length + '</b> movimentações da importação antiga, que passam a vir da planilha.' + (p.antigasForaPlanilha ? ' <b>' + p.antigasForaPlanilha + ' delas não aparecem na planilha</b>, então deixei desmarcado.' : '') + ' Registros lançados à mão não são tocados.</span></label>' : '');
-  document.getElementById('imp-btn-ok').disabled = !p.docs.length;
-}
-async function confirmarImportacaoPlanilha() {
-  if (!_impPermitido()) { toast('Importação liberada só para a conta do Ícaro.', 'er'); return; }
-  const p = _impPlano(); if (!p.docs.length) return;
-  const remover = document.getElementById('imp-subst')?.checked ? p.antigas : [];
-  if (!confirm('Gravar ' + p.docs.length + ' movimentações' + (remover.length ? ' e remover ' + remover.length + ' da importação antiga' : '') + '?')) return;
-  const btn = document.getElementById('imp-btn-ok'); btn.disabled = true; btn.textContent = 'Importando…';
-  try {
-    const ops = [
-      ...p.docs.map(d => ({ ref: db.collection('movimentacoes').doc(d.id), set: { ...d.m, importado: true, origem: 'planilha', criadoEm: firebase.firestore.FieldValue.serverTimestamp() } })),
-      ...remover.map(x => ({ ref: db.collection('movimentacoes').doc(x.id), del: true }))
-    ];
-    for (let i = 0; i < ops.length; i += 400) {
-      const b = db.batch(); ops.slice(i, i + 400).forEach(o => o.del ? b.delete(o.ref) : b.set(o.ref, o.set)); await b.commit();
-    }
-    closeMo('mo-import-plan');
-    toast('Importadas ' + p.docs.length + ' movimentações' + (remover.length ? '; ' + remover.length + ' antigas removidas' : '') + '.', 'ok');
-  } catch (e) { toast('Erro ao importar: ' + e.message, 'er'); }
-  btn.disabled = false; btn.textContent = 'Importar';
 }
 
 // ══════════════════════════════════
