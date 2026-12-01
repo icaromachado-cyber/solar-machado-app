@@ -1602,6 +1602,13 @@ tr:hover td{background:#f8f9fd}
       <button class="mcls" onclick="closeMo('mo-proj')">✕</button>
     </div>
     <div class="mbdy">
+      <div id="homologa-colar" style="display:none;margin-bottom:12px;padding:10px 12px;border:1px dashed var(--az);border-radius:10px;background:var(--cz)">
+        <div style="font-size:12px;font-weight:600;color:var(--az);margin-bottom:6px">Trazer do Homologa Solar</div>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="homologa-codigo" placeholder="Cole aqui o código copiado no Homologa (HOMOLOGA1:…)" style="flex:1;min-width:0;padding:7px 10px;border:1px solid var(--cz2);border-radius:7px;font-size:12px">
+          <button type="button" class="btn btn-p" onclick="importarDoHomologa()" style="padding:6px 14px;font-size:12px">Preencher</button>
+        </div>
+      </div>
       <div class="tabs">
         <div class="tab on" onclick="setTab(0)">Dados Gerais</div>
         <div class="tab" onclick="setTab(1)">Técnico</div>
@@ -2509,8 +2516,9 @@ function buscarCep(cep){
     .catch(()=>{toast('Não foi possível buscar o CEP.','er');});
 }
 function openModalProj() {
-  editProjId = null; document.getElementById('mpt').textContent = 'Novo Projeto';
+  editProjId = null; window._homologaId=''; document.getElementById('mpt').textContent = 'Novo Projeto';
   document.getElementById('mo-proj').classList.add('open');
+  document.getElementById('homologa-colar').style.display='block';
   document.querySelectorAll('#mo-proj input, #mo-proj select, #mo-proj textarea').forEach(i=>i.value='');
   document.getElementById('p-etapa').innerHTML = ETAPAS.map(e=>`<option>${e}</option>`).join('');
   // Limpar ao abrir novo projeto
@@ -2525,9 +2533,40 @@ function openModalProj() {
   setTab(0);
 }
 
+// Preenche o formulário com o código copiado no Homologa Solar ("Copiar p/ pós-venda").
+// Só preenche a tela: nada é salvo até clicar em Salvar, e o que o Homologa não tem fica em branco.
+function importarDoHomologa(){
+  const el=document.getElementById('homologa-codigo');
+  const cod=(el.value||'').trim();
+  if(!cod.startsWith('HOMOLOGA1:')){toast('Código inválido: copie de novo no Homologa.','er');return;}
+  let d;
+  try{ d=JSON.parse(decodeURIComponent(escape(atob(cod.slice(10))))); }
+  catch(e){toast('Não consegui ler o código. Copie de novo no Homologa.','er');return;}
+  if(d.origem!=='homologa-solar'){toast('Esse código não é do Homologa Solar.','er');return;}
+  const jaExiste=PROJETOS.find(x=>x.homologaId&&x.homologaId===d.homologaId);
+  if(jaExiste&&!confirm('Esse projeto do Homologa já foi cadastrado como #'+jaExiste.id+' ('+jaExiste.cliente+'). Cadastrar de novo?'))return;
+  const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!==''&&v!=null)e.value=v;};
+  set('p-cli',d.cliente); set('p-nome',d.cliente); set('p-cpf',d.cpf); set('p-tel',d.tel);
+  set('p-uc',d.uc); set('p-cep',d.cep); set('p-end',d.end); set('p-lat',d.lat); set('p-lng',d.lng);
+  if(['PI','MA','CE'].includes(d.estado)) set('p-est',d.estado);
+  if(ETAPAS.includes(d.etapa)) set('p-etapa',d.etapa);
+  if(['Monofásico','Bifásico','Trifásico'].includes(d.tensao)) set('p-tensao',d.tensao);
+  set('p-kwp',d.kwp||''); set('p-ger-mensal',d.geracaoMensalEstimada||'');
+  set('p-prot-med',d.protMedidor); set('p-prot-ca-disj',d.protCaDisj);
+  const t=Date.now();
+  modulos=(d.modulos||[]).map((m,i)=>({id:t+i,marca:m.marca||'',wp:m.wp||0,qtd:m.qtd||0}));
+  inversores=(d.inversores||[]).map((v,i)=>({id:t+100+i,marca:v.marca||'',pot:v.pot||0,qtd:v.qtd||1}));
+  renderListaModulos(); renderListaInversores();
+  if(modulos.length) recalcularKwp();
+  window._homologaId=d.homologaId||'';
+  el.value='';
+  toast('Preenchido com os dados do Homologa. Confira, complete e salve.','ok');
+}
+
 function openEditProj(id) {
   const p = PROJETOS.find(x=>x.id===id); if(!p) return;
   editProjId = id; document.getElementById('mpt').textContent = 'Editar Projeto #' + id;
+  document.getElementById('homologa-colar').style.display='none';
   document.getElementById('p-nome').value = p.nome || '';
   document.getElementById('p-cli').value = p.cliente || '';
   document.getElementById('p-nasc').value = p.dataNascimento || '';
@@ -2580,6 +2619,7 @@ function saveProjeto(){
     protMedidor:g('p-prot-med'), protCaDisj:g('p-prot-ca-disj'), protCaDps:g('p-prot-ca-dps'),
     dataInicio:g('p-dini'), dataLigacao:g('p-dlig'), obs:g('p-obs'),
     end:g('p-end'), lat:g('p-lat'), lng:g('p-lng'), cep:g('p-cep'),
+    ...(editProjId?(PROJETOS.find(x=>x.id===editProjId)?.homologaId?{homologaId:PROJETOS.find(x=>x.id===editProjId).homologaId}:{}):(window._homologaId?{homologaId:window._homologaId}:{})),
     diagramaUnifilarUrl: _diagramaUnifilarPendente?.url||'', diagramaUnifilarNome: _diagramaUnifilarPendente?.nome||'',
     beneficiarios:   g('p-ben')==='Sim' ? beneficiarios : [],
     modulos_list:    modulos,
@@ -2590,7 +2630,7 @@ function saveProjeto(){
     inversor: inversores.map(v=>(v.qtd>1?v.qtd+'x ':'')+v.marca).join(' + ') || '',
     potInv:   inversores.reduce((s,v)=>s+(parseFloat(v.pot)||0)*(parseInt(v.qtd)||1),0)
   };
-  fbWrite('projetos',id,obj).then(()=>{toast('Salvo!','ok');closeMo('mo-proj');});
+  fbWrite('projetos',id,obj).then(()=>{window._homologaId='';toast('Salvo!','ok');closeMo('mo-proj');});
 }
 
 function openModalChamado(projetoId) {
