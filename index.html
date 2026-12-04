@@ -1733,17 +1733,11 @@ tr:hover td{background:#f8f9fd}
         <div class="fgrp full"><label>Nome do Cliente (Para Chamados Avulsos)</label><input type="text" id="mc-avulso" placeholder="Preencha se não houver projeto vinculado"></div>
         <div class="fgrp full">
           <label>Responsáveis pela Resolução <span style="font-weight:400;color:var(--txts);font-size:11px">(marque uma ou mais pessoas)</span></label>
-          <div id="mc-responsaveis" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+          <div id="mc-responsaveis" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 14px;border:1px solid var(--cz2);border-radius:10px;padding:4px 10px;max-height:230px;overflow-y:auto"></div>
         </div>
           <div class="fgrp"><label>Tipo de Ocorrência</label>
-          <select id="mc-tipo">
-            <option>Manutenção Preventiva</option>
-            <option>Limpeza de Módulos</option>
-            <option>Problema no Inversor</option>
-            <option>Problema na Rede</option>
-            <option>Visita Técnica</option>
-            <option>Outros</option>
-          </select>
+          <input id="mc-tipo" list="mc-tipo-lista" placeholder="Escolha ou digite o tipo" autocomplete="off">
+          <datalist id="mc-tipo-lista"></datalist>
         </div>
         <div class="fgrp"><label>Prioridade</label>
           <select id="mc-pri">
@@ -2697,7 +2691,8 @@ function openModalChamado(projetoId) {
   document.getElementById('mc-data').value = hojeLocal();
   document.getElementById('mc-pri').value = 'Normal';
   document.getElementById('mc-st').value = 'Aberto';
-  document.getElementById('mc-tipo').value = 'Manutenção Preventiva';
+  document.getElementById('mc-tipo').value = '';
+  preencherTiposChamado();
   popularResponsaveis([]);
   document.getElementById('mo-ch').classList.add('open');
 }
@@ -2710,7 +2705,7 @@ function saveChamado(){
   const respNome=resps[0]||'';
   const respUser=(window._usuariosCache||EQUIPE_SOLAR).find(x=>x.nome===respNome);
   const novoStatus = g('mc-st');
-  const obj={id,projetoId:parseInt(g('mc-proj'))||null,clienteAvulso:g('mc-avulso'),tipo:g('mc-tipo'),prioridade:g('mc-pri'),status:novoStatus,desc:g('mc-desc'),data:g('mc-data'),res:g('mc-res'),responsavel:respNome,responsaveis:resps,responsavelEmail:respUser?.email||'',responsavelCompetencia:respUser?.competencia||''};
+  const obj={id,projetoId:parseInt(g('mc-proj'))||null,clienteAvulso:g('mc-avulso'),tipo:(g('mc-tipo').trim()||'Manutenção Preventiva'),prioridade:g('mc-pri'),status:novoStatus,desc:g('mc-desc'),data:g('mc-data'),res:g('mc-res'),responsavel:respNome,responsaveis:resps,responsavelEmail:respUser?.email||'',responsavelCompetencia:respUser?.competencia||''};
   // Registrar data de resolução quando muda para Resolvido
   const chAnterior = CHAMADOS.find(c => c.id === id);
   if (novoStatus === 'Resolvido' && chAnterior?.status !== 'Resolvido') {
@@ -3140,7 +3135,7 @@ function abrirEditarChamado(id){
   const selProj=document.getElementById('mc-proj');
   if(selProj)selProj.innerHTML='<option value="">Nenhum (Avulso)</option>'+PROJETOS.map(p=>'<option value="'+p.id+'"'+(p.id==c.projetoId?' selected':'')+'>'+p.cliente+'</option>').join('');
   const set=(elId,val)=>{const el=document.getElementById(elId);if(el)el.value=val||'';};
-  set('mc-avulso',c.clienteAvulso);set('mc-tipo',c.tipo||'Manutenção Preventiva');
+  set('mc-avulso',c.clienteAvulso);set('mc-tipo',c.tipo||'Manutenção Preventiva');preencherTiposChamado();
   set('mc-pri',c.prioridade||'Normal');set('mc-st',c.status||'Aberto');
   set('mc-desc',c.desc);set('mc-data',c.data);set('mc-res',c.res);
   popularResponsaveis(respsDe(c));
@@ -3152,6 +3147,14 @@ function abrirEditarChamado(id){
 
 // ══ RESPONSÁVEIS ══
 // Um chamado pode ter várias pessoas. Chamados antigos têm só "responsavel" (texto).
+// Tipos de ocorrência: os padrões + os que já foram digitados em outros chamados
+const TIPOS_CHAMADO=['Manutenção Preventiva','Limpeza de Módulos','Problema no Inversor','Problema na Rede','Visita Técnica','Outros'];
+function preencherTiposChamado(){
+  const dl=document.getElementById('mc-tipo-lista'); if(!dl)return;
+  const usados=CHAMADOS.map(c=>(c.tipo||'').trim()).filter(Boolean);
+  const todos=[...new Set([...TIPOS_CHAMADO,...usados])];
+  dl.innerHTML=todos.map(t=>'<option value="'+escHtml(t)+'"></option>').join('');
+}
 function respsDe(c){ return (c&&Array.isArray(c.responsaveis)&&c.responsaveis.length)?c.responsaveis:(c&&c.responsavel?[c.responsavel]:[]); }
 function _respsMarcados(){ return [...document.querySelectorAll('#mc-responsaveis input:checked')].map(i=>i.value); }
 function _renderResps(lista, marcados){
@@ -3159,9 +3162,10 @@ function _renderResps(lista, marcados){
   const nomes=new Set(lista.map(u=>u.nome));
   const todos=[...lista, ...marcados.filter(n=>!nomes.has(n)).map(n=>({nome:n}))]; // mantém quem saiu da equipe
   box.innerHTML=todos.map(u=>{const on=marcados.includes(u.nome);
-    return '<label class="mc-resp-chip" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;cursor:pointer;font-size:12.5px;border:1.5px solid '+(on?'#2E3486':'var(--cz2)')+';background:'+(on?'#eef0ff':'#fff')+';color:'+(on?'#2E3486':'inherit')+';font-weight:'+(on?'600':'400')+'">'
-      +'<input type="checkbox" value="'+escHtml(u.nome)+'"'+(on?' checked':'')+' onchange="_renderResps(window._usuariosCache||EQUIPE_SOLAR,_respsMarcados())" style="accent-color:#2E3486;margin:0">'
-      +(u.emoji?u.emoji+' ':'')+escHtml(u.nome)+(u.competencia?' <span style="color:var(--txts);font-weight:400;font-size:11px">· '+escHtml(u.competencia)+'</span>':'')
+    return '<label style="display:flex;align-items:center;gap:9px;padding:7px 6px;cursor:pointer;border-bottom:1px solid #f0efe8;border-radius:6px;background:'+(on?'#eef0ff':'transparent')+'">'
+      +'<input type="checkbox" value="'+escHtml(u.nome)+'"'+(on?' checked':'')+' onchange="_renderResps(window._usuariosCache||EQUIPE_SOLAR,_respsMarcados())" style="accent-color:#2E3486;width:16px;height:16px;margin:0;flex-shrink:0">'
+      +'<span style="min-width:0;line-height:1.25"><span style="display:block;font-size:13px;font-weight:'+(on?'700':'500')+';color:'+(on?'#2E3486':'inherit')+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escHtml(u.nome)+'</span>'
+      +'<span style="display:block;font-size:11px;color:var(--txts)">'+escHtml(u.competencia||'Equipe')+'</span></span>'
       +'</label>';}).join('');
 }
 function popularResponsaveis(valorInicial){
@@ -3171,9 +3175,17 @@ function popularResponsaveis(valorInicial){
     db.collection('usuarios').get().then(snap=>{
       const fbUsers=snap.docs.map(d=>d.data()).filter(u=>!u.desativado);
       if(fbUsers.length){
-        const nomes=new Set(fbUsers.map(u=>u.nome));
-        const extras=EQUIPE_SOLAR.filter(e=>!nomes.has(e.nome));
-        window._usuariosCache=[...fbUsers.map(u=>{const eq=EQUIPE_SOLAR.find(e=>e.nome===u.nome);return{...u,competencia:u.competencia||eq?.competencia||'',emoji:eq?.emoji||'👤'};}),...extras];
+        const low=v=>(v||'').toLowerCase();
+        const doFb=fbUsers.map(u=>{
+          const eq=EQUIPE_SOLAR.find(e=>low(e.email)===low(u.email))||EQUIPE_SOLAR.find(e=>e.nome===u.nome);
+          const semNome=!u.nome||u.nome.includes('@');
+          const nome=semNome?(eq?.nome||(u.email||u.nome||'').split('@')[0]):u.nome;
+          return {...u,nome,competencia:u.competencia||eq?.competencia||'',emoji:eq?.emoji||'👤'};
+        });
+        const vistos=new Set(doFb.map(u=>u.nome)), emails=new Set(doFb.map(u=>low(u.email)));
+        const extras=EQUIPE_SOLAR.filter(e=>!vistos.has(e.nome)&&!emails.has(low(e.email)));
+        const porNome={};[...doFb,...extras].forEach(u=>{if(!porNome[u.nome])porNome[u.nome]=u;});
+        window._usuariosCache=Object.values(porNome).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
         _renderResps(window._usuariosCache, _respsMarcados());
       }
     }).catch(()=>{});
