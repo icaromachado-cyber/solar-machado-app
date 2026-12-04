@@ -1644,6 +1644,7 @@ tr:hover td{background:#f8f9fd}
           <div class="fgrp"><label>Geração Mensal Estimada (kWh)</label><input type="number" step="1" id="p-ger-mensal" placeholder="Ex: 950"></div>
           <div class="fgrp"><label>Montador Responsável</label><input type="text" id="p-mont"></div>
           <div class="fgrp"><label>Tensão de Fornecimento</label><select id="p-tensao"><option value="">Selecionar</option><option value="Monofásico">Monofásico (220V)</option><option value="Bifásico">Bifásico (220V)</option><option value="Trifásico">Trifásico (220V/380V)</option></select></div>
+          <div class="fgrp full"><label>Usina Solplanet</label><select id="p-solplanet"><option value="">Não ligado</option></select><span id="p-solplanet-dica" style="font-size:10.5px;color:var(--txts);margin-top:3px"></span></div>
         </div>
 
         <!-- MÓDULOS -->
@@ -1919,6 +1920,7 @@ const EQUIPE_SOLAR = [
 let _usuariosCache = [...EQUIPE_SOLAR];
 const RELATORIO_COLUNAS = ['Ícaro','Shélyda','Brenda','Thays','Ítallo'];
 let PROJETOS = []; let CHAMADOS = []; let LEITURAS = [];
+let SOLPLANET = {}; // usinas sincronizadas pelo robô (solplanet_usinas/{apikey})
 const ETAPAS = ["Proposta","Aprovação","Visita Técnica","Elaboração","Projeto Enviado","Instalação","Vistoria","Concluído"];
 
 function setFbStatus(ok) {
@@ -1941,6 +1943,7 @@ function initFirebaseListeners() {
   initAgendaLeiturasListener();
   initHistoricoLeiturasListener();
   initRelatoriosListener();
+  initSolplanetListener();
   // Limpar chamados resolvidos com mais de 2 dias
   setTimeout(limparChamadosAntigos, 5000);
 
@@ -2391,6 +2394,7 @@ function openDet(id){
     +'<div class="det-row"><span>Montador</span><span>'+(p.montador||'—')+'</span></div>'
     +'<div class="det-row"><span>Valor</span><span style="font-weight:600">R$ '+((parseFloat(p.valor)||0).toLocaleString('pt-BR',{minimumFractionDigits:2}))+'</span></div>'
     +'</div>'
+    +solplanetDetHtml(p)
     +'<div class="det-sec"><div class="det-sec-ttl">🛡 Proteção</div>'
     +'<div class="det-row"><span>Disjuntor do Medidor</span><span>'+(p.protMedidor?p.protMedidor+' A':'—')+'</span></div>'
     +'<div class="det-row"><span>Disjuntor CA</span><span>'+(p.protCaDisj?p.protCaDisj+' A':'—')+'</span></div>'
@@ -2411,6 +2415,61 @@ function openDet(id){
     +(isAdmin?'<button onclick="excluirProjeto('+p.id+')" style="width:100%;margin-top:8px;background:#fdf0ec;border:1.5px solid #f5b8a0;color:#D85A30;padding:9px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600">🗑 Excluir Projeto</button>':'');
   document.getElementById('det-panel').classList.add('open');
   document.getElementById('det-backdrop').classList.add('on');
+}
+// ══════════════════════════════════════════
+// SOLPLANET — geração real (dados gravados pelo robô diário, repositório privado solar-machado-robos)
+// ══════════════════════════════════════════
+function initSolplanetListener(){
+  db.collection('solplanet_usinas').onSnapshot(snap=>{
+    SOLPLANET={}; snap.docs.forEach(d=>{SOLPLANET[d.id]=d.data();});
+  }, err=>console.warn('solplanet_usinas:', err.code||err.message));
+}
+function _distKm(a,b,c,d){
+  if(![a,b,c,d].every(v=>Number.isFinite(v)))return null;
+  const r=Math.PI/180, x=(d-b)*r*Math.cos((a+c)/2*r), y=(c-a)*r;
+  return Math.sqrt(x*x+y*y)*6371;
+}
+// Lista as usinas, as mais próximas do projeto primeiro (pelas coordenadas do formulário)
+function preencherSelectSolplanet(atual){
+  const sel=document.getElementById('p-solplanet'), dica=document.getElementById('p-solplanet-dica');
+  if(!sel)return;
+  const lat=parseFloat(document.getElementById('p-lat')?.value), lng=parseFloat(document.getElementById('p-lng')?.value);
+  const usadas={}; PROJETOS.forEach(x=>{if(x.solplanetApikey&&x.id!==editProjId)usadas[x.solplanetApikey]=x.cliente;});
+  const lista=Object.values(SOLPLANET).map(u=>({u,km:_distKm(lat,lng,u.lat,u.lng)}))
+    .sort((a,b)=>(a.km??1e9)-(b.km??1e9)||(a.u.nome||'').localeCompare(b.u.nome||''));
+  sel.innerHTML='<option value="">Não ligado</option>'+lista.map(({u,km})=>{
+    const extra=[u.cidade, km!=null?(km<1?Math.round(km*1000)+' m':km.toFixed(1)+' km'):'', usadas[u.apikey]?'já ligada a '+usadas[u.apikey]:''].filter(Boolean).join(' · ');
+    return '<option value="'+escHtml(u.apikey)+'">'+escHtml(u.nome||u.apikey)+(extra?' — '+escHtml(extra):'')+'</option>';
+  }).join('');
+  if(atual&&!SOLPLANET[atual])sel.insertAdjacentHTML('beforeend','<option value="'+escHtml(atual)+'">Usina '+escHtml(atual.slice(0,6))+'… (não sincronizada)</option>');
+  sel.value=atual||'';
+  if(dica)dica.textContent=lista.length?'As mais próximas do endereço aparecem primeiro.':'Nenhuma usina sincronizada ainda: o robô do Solplanet ainda não rodou.';
+}
+function solplanetDetHtml(p){
+  if(!p.solplanetApikey)return '';
+  const u=SOLPLANET[p.solplanetApikey];
+  const ttl='<div class="det-sec"><div class="det-sec-ttl">☀️ Geração real (Solplanet)</div>';
+  if(!u)return ttl+'<div class="det-row"><span>Usina</span><span style="color:var(--txts)">aguardando sincronização</span></div></div>';
+  const ST={normal:['Normal','#1D9E75'],alerta:['Alerta','#f59e0b'],erro:['Erro','#D85A30'],offline:['Offline','#D85A30']}[u.status]||['—','#888'];
+  const kwh=v=>v==null?'—':(+v).toLocaleString('pt-BR',{maximumFractionDigits:1})+' kWh';
+  const est=parseFloat(p.geracaoMensalEstimada)||(parseFloat(p.kwp)>0?parseFloat(p.kwp)*5.39*30*0.79:0);
+  // mês passado completo comparado com a estimativa
+  const hoje=new Date(), mp=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);
+  const chaveMp=mp.getFullYear()+'-'+String(mp.getMonth()+1).padStart(2,'0');
+  const gMp=u.meses?.[chaveMp];
+  let compHtml='';
+  if(est&&gMp!=null){const pct=Math.round(gMp/est*100);const cor=pct>=90?'#1D9E75':pct>=75?'#f59e0b':'#D85A30';
+    compHtml='<div class="det-row"><span>Mês passado ('+mp.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')+')</span><span>'+kwh(gMp)+' <b style="color:'+cor+'">'+pct+'% da estimada</b></span></div>';}
+  const ult=u.ultimaLeitura?String(u.ultimaLeitura).replace(/^(\d{4})-(\d\d)-(\d\d)\s?(\d\d:\d\d)?.*$/,'$3/$2/$1 $4'):'—';
+  return ttl
+    +'<div class="det-row"><span>Usina</span><span style="font-size:12px;text-align:right;max-width:60%">'+escHtml(u.nome||'—')+'</span></div>'
+    +'<div class="det-row"><span>Status</span><span style="font-weight:700;color:'+ST[1]+'">'+ST[0]+'</span></div>'
+    +'<div class="det-row"><span>Hoje</span><span>'+kwh(u.hojeKwh)+'</span></div>'
+    +'<div class="det-row"><span>Este mês</span><span style="font-weight:600;color:#1D9E75">'+kwh(u.mesKwh)+'</span></div>'
+    +compHtml
+    +'<div class="det-row"><span>Total desde a instalação</span><span>'+kwh(u.totalKwh)+'</span></div>'
+    +'<div class="det-row"><span>Última leitura</span><span style="font-size:11.5px">'+escHtml(ult)+'</span></div>'
+    +'</div>';
 }
 function closeDet(){document.getElementById('det-panel').classList.remove('open');document.getElementById('det-backdrop').classList.remove('on');}
 
@@ -2526,6 +2585,7 @@ function openModalProj() {
   renderListaBeneficiarios();
   renderListaModulos();
   renderListaInversores();
+  preencherSelectSolplanet('');
   _diagramaUnifilarPendente = null;
   document.getElementById('diagrama-unifilar-status').textContent = '';
   renderDiagramaUnifilarAtual();
@@ -2558,6 +2618,7 @@ function importarDoHomologa(){
   inversores=(d.inversores||[]).map((v,i)=>({id:t+100+i,marca:v.marca||'',pot:v.pot||0,qtd:v.qtd||1}));
   renderListaModulos(); renderListaInversores();
   if(modulos.length) recalcularKwp();
+  preencherSelectSolplanet(document.getElementById('p-solplanet')?.value||'');
   window._homologaId=d.homologaId||'';
   el.value='';
   toast('Preenchido com os dados do Homologa. Confira, complete e salve.','ok');
@@ -2584,6 +2645,7 @@ function openEditProj(id) {
   sf('p-dini',p.dataInicio); sf('p-dlig',p.dataLigacao); sf('p-obs',p.obs);
   sf('p-end',p.end); sf('p-lat',p.lat); sf('p-lng',p.lng); sf('p-cep',p.cep);
   sf('p-ger-mensal',p.geracaoMensalEstimada);
+  preencherSelectSolplanet(p.solplanetApikey||'');
   // Carregar listas do projeto
   beneficiarios = (p.beneficiarios||[]).map(b=>({...b, id:b.id||Date.now()+Math.random()}));
   modulos       = (p.modulos_list||[]).map(m=>({...m, id:m.id||Date.now()+Math.random()}));
@@ -2615,7 +2677,7 @@ function saveProjeto(){
     etapa:g('p-etapa'), possuiBeneficiario:g('p-ben'),
     kwp:parseFloat(g('p-kwp'))||0, valor:parseFloat(g('p-val'))||0,
     geracaoMensalEstimada:parseFloat(g('p-ger-mensal'))||0,
-    montador:g('p-mont'), tensao:g('p-tensao'),
+    montador:g('p-mont'), tensao:g('p-tensao'), solplanetApikey:g('p-solplanet'),
     protMedidor:g('p-prot-med'), protCaDisj:g('p-prot-ca-disj'), protCaDps:g('p-prot-ca-dps'),
     dataInicio:g('p-dini'), dataLigacao:g('p-dlig'), obs:g('p-obs'),
     end:g('p-end'), lat:g('p-lat'), lng:g('p-lng'), cep:g('p-cep'),
