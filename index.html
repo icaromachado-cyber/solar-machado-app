@@ -1729,6 +1729,7 @@ tr:hover td{background:#f8f9fd}
     </div>
     <div class="mbdy">
       <div class="fg">
+        <div id="mc-aberto-por" style="display:none;grid-column:1/-1;font-size:12px;color:var(--txts);background:var(--cz);border-radius:8px;padding:7px 10px"></div>
         <div class="fgrp full"><label>Projeto / Cliente (Opcional)</label><select id="mc-proj"></select></div>
         <div class="fgrp full"><label>Nome do Cliente (Para Chamados Avulsos)</label><input type="text" id="mc-avulso" placeholder="Preencha se não houver projeto vinculado"></div>
         <div class="fgrp full">
@@ -2334,7 +2335,7 @@ function openDet(id){
   let diasHtml='';
   if(p.dataInicio&&p.dataLigacao){const dias=Math.round((new Date(p.dataLigacao)-new Date(p.dataInicio))/86400000);const cor=dias<=30?'#1D9E75':dias<=60?'#f59e0b':'#D85A30';diasHtml='<div class="det-row"><span>⏱ Prazo aquisição→ligação</span><span style="font-weight:700;color:'+cor+'">'+dias+' dias</span></div>';}
   else if(p.dataInicio){const dias=Math.round((new Date()-new Date(p.dataInicio))/86400000);diasHtml='<div class="det-row"><span>⏱ Em andamento há</span><span style="font-weight:700;color:#f59e0b">'+dias+' dias</span></div>';}
-  const chamadosHtml=hist.length?hist.map(ch=>{const dtAb=ch.dataAbertura?new Date(ch.dataAbertura).toLocaleString('pt-BR'):(ch.data?fmt_data(ch.data):'—');const pc={'Urgente':'#D85A30','Alta':'#f59e0b','Normal':'#3b82f6'}[ch.prioridade]||'#888';return '<div class="hist-item" style="border-left:3px solid '+pc+';padding-left:10px"><div class="hist-hdr"><span class="hist-tipo">'+ch.tipo+'</span><span class="hist-data">'+fmt_data(ch.data)+'</span></div><div class="hist-desc">'+ch.desc+'</div><div style="font-size:11px;color:var(--txts);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap">'+(ch.abertoPorNome?'<span>✍️ <strong>'+ch.abertoPorNome+'</strong></span>':'')+(respsDe(ch).length?'<span>👤 Resp: <strong>'+respsDe(ch).join(', ')+'</strong></span>':'')+'<span>🕐 '+dtAb+'</span>'+(ch.prioridade?'<span style="color:'+pc+';font-weight:600">⚡ '+ch.prioridade+'</span>':'')+'</div>'+(ch.res?'<div style="font-size:11.5px;color:var(--txts);margin-top:4px;padding-top:4px;border-top:1px solid #f0efe8">↳ <em>'+ch.res+'</em></div>':'')+'</div>';}).join(''):'<div class="empty">Sem chamados.</div>';
+  const chamadosHtml=hist.length?hist.map(ch=>{const dtAb=ch.dataAbertura?new Date(ch.dataAbertura).toLocaleString('pt-BR'):(ch.data?fmt_data(ch.data):'—');const pc={'Urgente':'#D85A30','Alta':'#f59e0b','Normal':'#3b82f6'}[ch.prioridade]||'#888';return '<div class="hist-item" style="border-left:3px solid '+pc+';padding-left:10px"><div class="hist-hdr"><span class="hist-tipo">'+ch.tipo+'</span><span class="hist-data">'+fmt_data(ch.data)+'</span></div><div class="hist-desc">'+ch.desc+'</div><div style="font-size:11px;color:var(--txts);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap">'+(ch.abertoPorNome?'<span>✍️ <strong>'+ch.abertoPorNome+'</strong></span>':'')+(respsDe(ch).length?'<span>👤 Resp: <strong>'+respsDe(ch).join(', ')+'</strong></span>':'')+'<span>🕐 '+dtAb+'</span>'+(abertoPorTxt(ch)?'<span>✍ Aberto por <strong>'+escHtml(abertoPorTxt(ch))+'</strong></span>':'')+''+(ch.prioridade?'<span style="color:'+pc+';font-weight:600">⚡ '+ch.prioridade+'</span>':'')+'</div>'+(ch.res?'<div style="font-size:11.5px;color:var(--txts);margin-top:4px;padding-top:4px;border-top:1px solid #f0efe8">↳ <em>'+ch.res+'</em></div>':'')+'</div>';}).join(''):'<div class="empty">Sem chamados.</div>';
   const ESTADOS_NOME={PI:'Piauí',MA:'Maranhão',CE:'Ceará'};
   const beneficiariosHtml=(p.possuiBeneficiario==='Sim'&&(p.beneficiarios||[]).length)
     ?(p.beneficiarios||[]).map((b,i)=>'<div class="det-row"><span>UC Ben. '+(i+1)+'</span><span style="text-align:right;font-size:11.5px">'+(b.uc||'—')+(b.porcentagem?' — '+b.porcentagem+'%':'')+(b.endereco?'<br><span style="color:var(--txts);font-size:10.5px">'+b.endereco+'</span>':'')+'</span></div>').join('')
@@ -2693,6 +2694,7 @@ function openModalChamado(projetoId) {
   document.getElementById('mc-st').value = 'Aberto';
   document.getElementById('mc-tipo').value = '';
   preencherTiposChamado();
+  const ab0=document.getElementById('mc-aberto-por'); if(ab0)ab0.style.display='none';
   popularResponsaveis([]);
   document.getElementById('mo-ch').classList.add('open');
 }
@@ -3090,6 +3092,7 @@ renderChamados = function() {
           <span style="padding:2px 7px;border-radius:4px;font-size:10.5px;font-weight:600;background:${pc==='urgente'?'#fdecea':pc==='alta'?'#fff8e0':'#eff6ff'};color:${cor}">${c.prioridade||'Normal'}</span>
           <span style="font-size:10.5px;color:var(--txts)">🕐 ${fmt_data(c.data)}</span>
         </div>
+        ${abertoPorTxt(c)?`<div style="font-size:10.5px;color:var(--txts);margin-bottom:6px">✍ Aberto por <strong style="color:#444">${escHtml(abertoPorTxt(c))}</strong></div>`:''}
         <div style="padding-top:6px;border-top:1px solid #f0efe8;display:flex;align-items:center;justify-content:space-between">
           ${respsDe(c).length
             ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px">${respsDe(c).map(n=>{const u=(window._usuariosCache||EQUIPE_SOLAR).find(x=>x.nome===n);return `<div style="display:flex;align-items:center;gap:5px"><div style="width:22px;height:22px;border-radius:50%;background:#2E3486;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px">${u?.emoji||'👤'}</div><div style="font-size:11px;font-weight:600;color:#2E3486">${escHtml(n)}</div></div>`;}).join('')}</div>`
@@ -3139,6 +3142,8 @@ function abrirEditarChamado(id){
   set('mc-pri',c.prioridade||'Normal');set('mc-st',c.status||'Aberto');
   set('mc-desc',c.desc);set('mc-data',c.data);set('mc-res',c.res);
   popularResponsaveis(respsDe(c));
+  const ab=document.getElementById('mc-aberto-por');
+  if(ab){const t=abertoPorTxt(c);ab.style.display=t?'block':'none';ab.innerHTML='✍ Aberto por <strong style="color:#444">'+escHtml(t)+'</strong>';}
   // Mostrar botão excluir ao editar
   const btnEx = document.getElementById('btn-excluir-ch');
   if (btnEx) btnEx.style.display = 'block';
@@ -3146,6 +3151,16 @@ function abrirEditarChamado(id){
 }
 
 // ══ RESPONSÁVEIS ══
+// Quem abriu o chamado e quando (só chamados criados depois dessa informação passar a ser gravada)
+function abertoPorTxt(c){
+  let n=((c&&(c.abertoPorNome||c.abertoPorEmail))||'').trim();
+  if(!n)return '';
+  const eq=(window._usuariosCache||EQUIPE_SOLAR).find(u=>u.email&&u.email.toLowerCase()===(c.abertoPorEmail||'').toLowerCase());
+  if(n.includes('@'))n=eq?.nome||n.split('@')[0];
+  let quando='';
+  if(c.dataAbertura){const d=new Date(c.dataAbertura);if(!isNaN(d))quando=' · '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+  return n+quando;
+}
 // Um chamado pode ter várias pessoas. Chamados antigos têm só "responsavel" (texto).
 // Tipos de ocorrência: os padrões + os que já foram digitados em outros chamados
 const TIPOS_CHAMADO=['Manutenção Preventiva','Limpeza de Módulos','Problema no Inversor','Problema na Rede','Visita Técnica','Outros'];
