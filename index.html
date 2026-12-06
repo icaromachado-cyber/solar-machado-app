@@ -560,6 +560,24 @@ tr:hover td{background:#f8f9fd}
 
 
 <!-- MODAL NOTIFICAÇÃO CHAMADOS -->
+<div id="mo-notif-resolvidos" onclick="if(event.target===this)fecharNotifResolvidos(false)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:flex-start;justify-content:center;padding:60px 16px">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;animation:slideDown .25s ease">
+    <div style="background:#1D9E75;padding:18px 22px;display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px">✅</div>
+        <div>
+          <div style="font-size:15px;font-weight:700;color:#fff">Seu chamado foi resolvido</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.75)" id="notif-r-sub"></div>
+        </div>
+      </div>
+      <button onclick="fecharNotifResolvidos(false)" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:600">Ver depois ✕</button>
+    </div>
+    <div id="notif-r-lista" style="max-height:400px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px"></div>
+    <div style="padding:12px 16px;border-top:1px solid #f0efe8;display:flex;gap:8px;justify-content:flex-end">
+      <button onclick="fecharNotifResolvidos(true)" style="background:#1D9E75;border:none;color:#fff;border-radius:8px;padding:9px 18px;cursor:pointer;font-size:13px;font-weight:700">Ciente</button>
+    </div>
+  </div>
+</div>
 <div id="mo-notif-visitas" onclick="if(event.target===this)fecharNotifVisitas()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:flex-start;justify-content:center;padding-top:60px;cursor:pointer">
   <div style="background:#fff;border-radius:16px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;animation:slideDown .25s ease" onclick="event.stopPropagation()">
     <div style="background:#1D9E75;padding:18px 22px;display:flex;align-items:center;justify-content:space-between">
@@ -1961,6 +1979,7 @@ function initFirebaseListeners() {
     CHAMADOS = snap.docs.map(d => d.data());
     CHAMADOS.sort((a, b) => (b.id || 0) - (a.id || 0));
     renderChamados(); renderDash();
+    verificarResolucoes();
   });
 
   db.collection('leituras').onSnapshot(snap => {
@@ -2729,8 +2748,12 @@ function saveChamado(){
   // Registrar data de resolução quando muda para Resolvido
   const chAnterior = CHAMADOS.find(c => c.id === id);
   if (novoStatus === 'Resolvido' && chAnterior?.status !== 'Resolvido') {
-    obj.dataResolucao = hojeLocal();
+    Object.assign(obj, camposResolucao(chAnterior || obj));
+  } else if (novoStatus !== 'Resolvido' && chAnterior?.status === 'Resolvido') {
+    obj.resolucaoNotificar = false; // reaberto: some o aviso pendente
   }
+  // o fbWrite regrava o documento inteiro: mantém o que já existia (quem abriu, quando, etc.)
+  if (chAnterior) for (const [k, v] of Object.entries(chAnterior)) if (!(k in obj)) obj[k] = v;
   if(!editChId&&typeof usuarioAtual!=='undefined'&&usuarioAtual){obj.abertoPorId=usuarioAtual.uid;obj.abertoPorEmail=usuarioAtual.email;obj.abertoPorNome=document.getElementById('usr-nome')?.textContent||usuarioAtual.email;obj.dataAbertura=new Date().toISOString();}
   fbWrite('chamados',id,obj).then(()=>{toast('Chamado salvo!','ok');closeMo('mo-ch');});
 }
@@ -3143,7 +3166,7 @@ renderChamados = function() {
 };
 function chDragOver(ev){ev.preventDefault();ev.currentTarget.classList.add('ch-drop-active');}
 function chDragLeave(ev){if(!ev.currentTarget.contains(ev.relatedTarget))ev.currentTarget.classList.remove('ch-drop-active');}
-async function chDrop(ev,novoStatus){ev.preventDefault();ev.currentTarget.classList.remove('ch-drop-active');const id=parseInt(ev.dataTransfer.getData('text/plain')||_chDragId);if(!id)return;const ch=CHAMADOS.find(x=>x.id===id);if(!ch)return;const ant=ch.status||'Aberto';if(ant===novoStatus)return;ch.status=novoStatus;renderChamados();renderDash();try{await db.collection('chamados').doc(String(id)).set({status:novoStatus},{merge:true});toast('✅ Movido para '+novoStatus,'ok');}catch(e){ch.status=ant;renderChamados();toast('Erro: '+e.message,'er');}}
+async function chDrop(ev,novoStatus){ev.preventDefault();ev.currentTarget.classList.remove('ch-drop-active');const id=parseInt(ev.dataTransfer.getData('text/plain')||_chDragId);if(!id)return;const ch=CHAMADOS.find(x=>x.id===id);if(!ch)return;const ant=ch.status||'Aberto';if(ant===novoStatus)return;ch.status=novoStatus;renderChamados();renderDash();try{const extra=novoStatus==='Resolvido'?camposResolucao(ch):(ant==='Resolvido'?{resolucaoNotificar:false}:{});Object.assign(ch,extra);await db.collection('chamados').doc(String(id)).set({status:novoStatus,...extra},{merge:true});toast('✅ Movido para '+novoStatus,'ok');}catch(e){ch.status=ant;renderChamados();toast('Erro: '+e.message,'er');}}
 
 // ══ EDITAR CHAMADO ══
 function abrirDetChamado(id){abrirEditarChamado(id);}
@@ -3169,6 +3192,62 @@ function abrirEditarChamado(id){
 }
 
 // ══ RESPONSÁVEIS ══
+// ══ AVISO DE RESOLUÇÃO PARA QUEM ABRIU O CHAMADO ══
+// Ao resolver, o chamado ganha resolucaoNotificar:true. Quem abriu vê o aviso (na hora, se estiver
+// com o app aberto, ou ao entrar) e clica "Ciente" para marcar como visto (resolucaoVista).
+function camposResolucao(ch){
+  const eu = (typeof usuarioAtual!=='undefined' && usuarioAtual) ? usuarioAtual : null;
+  const meuEmail = (eu?.email||'').toLowerCase();
+  const meuNome = document.getElementById('usr-nome')?.textContent || eu?.email || '';
+  const abriu = (ch?.abertoPorEmail||'').toLowerCase();
+  return {
+    dataResolucao: hojeLocal(),
+    resolvidoEm: new Date().toISOString(),
+    resolvidoPorNome: meuNome,
+    resolvidoPorEmail: eu?.email || '',
+    // só avisa se sabemos quem abriu e não foi a própria pessoa que resolveu
+    resolucaoNotificar: !!(abriu && abriu !== meuEmail),
+    resolucaoVista: false
+  };
+}
+function _meuChamadoResolvido(c){
+  if(typeof usuarioAtual==='undefined'||!usuarioAtual)return false;
+  const meu=(usuarioAtual.email||'').toLowerCase();
+  const eh=(c.abertoPorId&&c.abertoPorId===usuarioAtual.uid)||(c.abertoPorEmail&&c.abertoPorEmail.toLowerCase()===meu);
+  return eh && c.status==='Resolvido' && c.resolucaoNotificar && !c.resolucaoVista;
+}
+window._resolucoesMostradas = window._resolucoesMostradas || new Set();
+function verificarResolucoes(){
+  const novos = CHAMADOS.filter(c=>_meuChamadoResolvido(c) && !window._resolucoesMostradas.has(c.id));
+  if(!novos.length)return;
+  novos.forEach(c=>window._resolucoesMostradas.add(c.id));
+  const modal=document.getElementById('mo-notif-resolvidos'), lista=document.getElementById('notif-r-lista');
+  if(!modal||!lista)return;
+  window._resolucoesPendentes=[...(window._resolucoesPendentes||[]),...novos.map(c=>c.id)];
+  const todos=CHAMADOS.filter(c=>window._resolucoesPendentes.includes(c.id)&&_meuChamadoResolvido(c));
+  document.getElementById('notif-r-sub').textContent=todos.length+(todos.length>1?' chamados resolvidos':' chamado resolvido');
+  lista.innerHTML=todos.map(c=>{
+    const proj=PROJETOS.find(p=>p.id===c.projetoId);
+    const quem=c.resolvidoPorNome?(c.resolvidoPorNome.includes('@')?c.resolvidoPorNome.split('@')[0]:c.resolvidoPorNome):'';
+    return '<div style="background:#f3faf6;border-radius:10px;padding:12px 14px;border-left:4px solid #1D9E75">'
+      +'<div style="font-size:13px;font-weight:700;margin-bottom:3px">#'+c.id+' · '+escHtml(c.tipo||'Chamado')+'</div>'
+      +'<div style="font-size:12px;color:#555;margin-bottom:4px">📁 '+escHtml(proj?proj.cliente:(c.clienteAvulso||'Avulso'))+'</div>'
+      +(c.res?'<div style="font-size:12px;color:#1a1200;background:#fff;border-radius:6px;padding:7px 9px;margin-bottom:4px"><strong>Resolução:</strong> '+escHtml(c.res)+'</div>':'')
+      +'<div style="font-size:11px;color:#888">'+(quem?'✅ Resolvido por <strong>'+escHtml(quem)+'</strong>':'✅ Resolvido')+(c.dataResolucao?' em '+fmt_data(c.dataResolucao):'')+'</div></div>';
+  }).join('');
+  modal.style.display='flex';
+}
+function fecharNotifResolvidos(marcarCiente){
+  const modal=document.getElementById('mo-notif-resolvidos'); if(modal)modal.style.display='none';
+  if(marcarCiente){
+    (window._resolucoesPendentes||[]).forEach(id=>{
+      const c=CHAMADOS.find(x=>x.id===id); if(!c||!_meuChamadoResolvido(c))return;
+      c.resolucaoVista=true;
+      db.collection('chamados').doc(String(id)).set({resolucaoVista:true,resolucaoVistaEm:new Date().toISOString()},{merge:true}).catch(()=>{});
+    });
+  }
+  window._resolucoesPendentes=[];
+}
 // Quem abriu o chamado e quando (só chamados criados depois dessa informação passar a ser gravada)
 function abertoPorTxt(c){
   let n=((c&&(c.abertoPorNome||c.abertoPorEmail))||'').trim();
