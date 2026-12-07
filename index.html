@@ -656,6 +656,9 @@ tr:hover td{background:#f8f9fd}
     <div class="ni" onclick="go('leituras');toggleMenu(false)">
       <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><span>Leituras</span><span id="badge-leituras" style="display:none;margin-left:auto;background:#e74c3c;color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700"></span>
     </div>
+    <div class="ni" onclick="go('monitoramento');toggleMenu(false)">
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><span>Monitoramento</span><span id="badge-monitor" style="display:none;margin-left:auto;background:#D85A30;color:#fff;border-radius:10px;padding:1px 7px;font-size:10.5px;font-weight:600"></span>
+    </div>
     <div class="ni" onclick="go('mapa');toggleMenu(false)">
       <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><span>Mapa de Clientes</span>
     </div>
@@ -847,6 +850,36 @@ tr:hover td{background:#f8f9fd}
         </div>
       </div>
       <div class="ch-board" id="ch-board"></div>
+    </div>
+
+    <!-- MONITORAMENTO -->
+    <div id="page-monitoramento" class="page">
+      <style>
+        .mon-row{display:grid;grid-template-columns:minmax(210px,2fr) minmax(230px,2.2fr) repeat(3,minmax(88px,.9fr));gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--cz)}
+        .mon-row:last-child{border-bottom:0}.mon-head{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--txts);background:#f8f9fd;border-radius:14px 14px 0 0}
+        .mon-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+        .mon-n{font-size:13.5px;font-weight:600;color:var(--txt)}.mon-s{font-size:11.5px;color:var(--txts);margin-top:2px}
+        .mon-tag{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:10px;margin-right:6px}
+        .mon-btn{font-size:12px;padding:5px 11px;border-radius:8px;border:1px solid var(--cz2);background:#fff;color:var(--az);cursor:pointer;font-weight:600}.mon-btn:hover{background:var(--azs)}
+        .mon-btn.p{background:var(--am);border-color:var(--am)}.mon-lk{font-size:11px;color:var(--txts);text-decoration:underline;cursor:pointer;margin-left:8px}
+        @media(max-width:860px){.mon-head{display:none}.mon-row{grid-template-columns:1fr 1fr}.mon-row>div:nth-child(1),.mon-row>div:nth-child(2){grid-column:1/-1}}
+      </style>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div><h2 style="font-family:'Archivo',system-ui,sans-serif;font-size:19px;font-weight:700;color:var(--az)">Monitoramento</h2>
+          <div id="mon-sub" style="font-size:12px;color:var(--txts);margin-top:3px"></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="mon-busca" oninput="renderMonUsinas()" placeholder="Buscar cliente ou usina" style="padding:7px 11px;border:1px solid var(--cz2);border-radius:8px;font-size:12.5px;min-width:190px">
+          <select id="mon-filtro" onchange="renderMonUsinas()" style="padding:7px 11px;border:1px solid var(--cz2);border-radius:8px;font-size:12.5px">
+            <option value="">Todas as usinas</option><option value="atencao">Precisam de atenção</option><option value="ok">Funcionando</option><option value="sem">Sem cliente vinculado</option><option value="sug">Vínculos sugeridos</option>
+          </select>
+          <button id="mon-todas" class="btn btn-y" onclick="monVincularTodas()" style="padding:8px 14px;font-size:13px;display:none"></button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="mon-kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+      <div class="card" style="padding:0;margin-top:18px;overflow:hidden">
+        <div class="mon-row mon-head"><div>Usina</div><div>Cliente</div><div>Hoje</div><div>Este mês</div><div>Última leitura</div></div>
+        <div id="mon-lista"></div>
+      </div>
     </div>
 
     <!-- LEITURAS -->
@@ -1970,6 +2003,7 @@ function initFirebaseListeners() {
     PROJETOS = snap.docs.map(d => d.data());
     PROJETOS.sort((a, b) => (a.id || 0) - (b.id || 0));
     renderProjetos(); renderDash(); renderPipeline();
+    _monAtualizar();
     if(document.getElementById('page-mapa')?.classList.contains('on')) renderMapa();
     if(AGENDA_LEITURAS.length) sincronizarBeneficiarias();
     setFbStatus(true);
@@ -2017,7 +2051,7 @@ function go(p) {
   document.querySelectorAll('.ni').forEach(x => x.classList.remove('on'));
   document.getElementById('page-' + p)?.classList.add('on');
   window.scrollTo(0,0);
-  const titles = {procuracoes:'Procurações',dash:'Dashboard',pipeline:'Pipeline',projetos:'Projetos',chamados:'Chamados',leituras:'Leituras',mapa:'Mapa de Clientes',propostas:'Propostas',wallbox:'Orçamento Wallbox',historico:'Histórico',historicoWallbox:'Histórico Wallbox',agenda:'Agenda',relatorio:'Relatório Diário',contratos:'Contratos'};
+  const titles = {procuracoes:'Procurações',dash:'Dashboard',pipeline:'Pipeline',projetos:'Projetos',chamados:'Chamados',leituras:'Leituras',mapa:'Mapa de Clientes',propostas:'Propostas',wallbox:'Orçamento Wallbox',historico:'Histórico',historicoWallbox:'Histórico Wallbox',agenda:'Agenda',monitoramento:'Monitoramento',relatorio:'Relatório Diário',contratos:'Contratos'};
   document.getElementById('tb-title').textContent = titles[p]||p;
   // Destacar item ativo na sidebar
   document.querySelectorAll('.ni').forEach(n => {
@@ -2028,6 +2062,7 @@ function go(p) {
   if(p==='projetos') renderProjetos();
   if(p==='chamados') renderChamados();
   if(p==='leituras'){renderLeituras();renderAgendaLeituras();}
+  if(p==='monitoramento') renderMonUsinas();
   if(p==='mapa') setTimeout(()=>{iniciarLeafletMap();renderMapa();renderLocManager();},50);
   if(p==='propostas') atualizarPreview();
   if(p==='wallbox') atualizarPreviewWallbox();
@@ -2442,6 +2477,7 @@ function openDet(id){
 function initSolplanetListener(){
   db.collection('solplanet_usinas').onSnapshot(snap=>{
     SOLPLANET={}; snap.docs.forEach(d=>{SOLPLANET[d.id]=d.data();});
+    _monAtualizar();
   }, err=>console.warn('solplanet_usinas:', err.code||err.message));
 }
 function _distKm(a,b,c,d){
@@ -2490,6 +2526,109 @@ function solplanetDetHtml(p){
     +'<div class="det-row"><span>Total desde a instalação</span><span>'+kwh(u.totalKwh)+'</span></div>'
     +'<div class="det-row"><span>Última leitura</span><span style="font-size:11.5px">'+escHtml(ult)+'</span></div>'
     +'</div>';
+}
+// ══════════════════════════════════════════
+// MONITORAMENTO — usinas Solplanet cruzadas com os projetos (cruzamento feito aqui, no navegador, com os dados do login)
+// ══════════════════════════════════════════
+const _MON_STOP=new Set(['de','da','do','dos','das','e','ltda','me','epp','sa','eireli','usina','solar','fv','residencia','residencial','casa','sitio','fazenda','comercial','energia']);
+function _monTokens(t){return [...new Set(String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(x=>x.length>1&&!_MON_STOP.has(x)))];}
+function _monPontuar(u,p){
+  const a=_monTokens(u.nome), b=_monTokens(p.cliente); let s=0;
+  if(a.length&&b.length){
+    const inter=a.filter(t=>b.includes(t)).length, menor=Math.min(a.length,b.length);
+    s=2*inter/(a.length+b.length);
+    if(menor>=2&&inter===menor)s=Math.max(s,.9);       // todos os nomes do menor aparecem no maior
+    if(menor===1&&inter===1)s=Math.min(s,.5);          // só 1 nome em comum: não basta sozinho
+  }
+  const km=_distKm(parseFloat(p.lat),parseFloat(p.lng),u.lat,u.lng);
+  if(km!=null&&km<=.3)s+=.35; else if(km!=null&&km<=1)s+=.15; // perto do endereço do projeto ajuda
+  const uc=String(p.uc||'').replace(/\D/g,''); if(uc.length>=6&&String(u.nome||'').replace(/\D/g,'').includes(uc))s=1;
+  return Math.min(1,s);
+}
+function _monCruzar(){
+  const ligadas={}; PROJETOS.forEach(p=>{if(p.solplanetApikey)ligadas[p.solplanetApikey]=p;});
+  const livres=PROJETOS.filter(p=>!p.solplanetApikey), pares=[];
+  Object.values(SOLPLANET).filter(u=>!ligadas[u.apikey]).forEach(u=>livres.forEach(p=>{const s=_monPontuar(u,p);if(s>=.6)pares.push({u,p,s});}));
+  pares.sort((x,y)=>y.s-x.s);
+  const sug={}, usado=new Set();   // cada projeto e cada usina entram em no máximo uma sugestão
+  pares.forEach(x=>{if(sug[x.u.apikey]||usado.has(x.p.id))return;sug[x.u.apikey]=x;usado.add(x.p.id);});
+  return {ligadas,sug,livres};
+}
+function _monIdadeH(u){
+  const m=/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(u.ultimaLeitura||'');
+  return m?(Date.now()-new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime())/36e5:null;
+}
+function _monInfo(u,cr){
+  const h=_monIdadeH(u), velha=h!=null&&h>36;
+  const prob=u.status==='erro'||u.status==='offline'||u.status==='alerta'||velha;
+  const p=cr.ligadas[u.apikey], sg=cr.sug[u.apikey];
+  const estado=p?'vinc':sg?'sug':'sem';
+  const ordem=(u.status==='erro'?0:u.status==='offline'?1:u.status==='alerta'?2:velha?3:9)*10+(estado==='sem'?1:estado==='sug'?2:3);
+  return {h,velha,prob,p,sg,estado,ordem};
+}
+function _monAtualizar(){
+  const pg=document.getElementById('page-monitoramento');
+  if(pg&&pg.classList.contains('on'))renderMonUsinas();
+  const b=document.getElementById('badge-monitor'); if(!b)return;
+  const cr=_monCruzar(), n=Object.values(SOLPLANET).filter(u=>_monInfo(u,cr).prob).length;
+  b.style.display=n?'':'none'; b.textContent=n;
+}
+function renderMonUsinas(){
+  const lista=document.getElementById('mon-lista'); if(!lista)return;
+  const us=Object.values(SOLPLANET), cr=_monCruzar();
+  const info={}; us.forEach(u=>{info[u.apikey]=_monInfo(u,cr);});
+  const nProb=us.filter(u=>info[u.apikey].prob).length, nOk=us.length-nProb;
+  const nSem=us.filter(u=>info[u.apikey].estado!=='vinc').length, nSug=Object.keys(cr.sug).length;
+  const hoje=us.reduce((s,u)=>s+(+u.hojeKwh||0),0);
+  const atu=us.map(u=>u.atualizadoEm).filter(Boolean).sort().pop();
+  document.getElementById('mon-sub').textContent=us.length?('Dados do Solplanet'+(atu?' · coletados em '+new Date(atu).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+' · a coleta roda todo dia às 06:00'):'';
+  const kp=(cls,l,v,sub)=>'<div class="kpi '+cls+'"><div class="kl">'+l+'</div><div class="kv">'+v+'</div>'+(sub?'<div class="ks">'+sub+'</div>':'')+'</div>';
+  document.getElementById('mon-kpis').innerHTML=kp('kpi-ib','Usinas',us.length)+kp('kpi-ig','Funcionando',nOk)+kp(nProb?'kpi-ir':'kpi-ig','Precisam de atenção',nProb)
+    +kp('kpi-iy','Sem cliente vinculado',nSem,nSug?nSug+' com sugestão':'')+kp('kpi-ib','Geração hoje',hoje.toLocaleString('pt-BR',{maximumFractionDigits:0})+' kWh');
+  const nAlta=Object.values(cr.sug).filter(x=>x.s>=.85).length, bt=document.getElementById('mon-todas'); bt.style.display=nAlta?'':'none'; bt.textContent='Vincular as '+nAlta+' de confiança alta';
+  if(!us.length){lista.innerHTML='<div style="padding:28px;text-align:center;color:var(--txts);font-size:13px">Nenhuma usina sincronizada ainda. O robô do Solplanet grava os dados todo dia às 06:00.</div>';return;}
+  const f=document.getElementById('mon-filtro').value, q=_monTokens(document.getElementById('mon-busca').value);
+  const opts='<option value="">Escolher cliente…</option>'+cr.livres.slice().sort((a,b)=>(a.cliente||'').localeCompare(b.cliente||'')).map(p=>'<option value="'+p.id+'">'+escHtml(p.cliente||'#'+p.id)+(p.uc?' · UC '+escHtml(p.uc):'')+'</option>').join('');
+  const kwh=v=>v==null?'—':(+v).toLocaleString('pt-BR',{maximumFractionDigits:1})+' kWh';
+  const COR={normal:'#1D9E75',alerta:'#f59e0b',erro:'#D85A30',offline:'#D85A30'}, ROT={normal:'Normal',alerta:'Alerta',erro:'Erro',offline:'Offline'};
+  const linhas=us.filter(u=>{
+    const i=info[u.apikey];
+    if(f==='atencao'&&!i.prob)return false; if(f==='ok'&&i.prob)return false; if(f==='sem'&&i.estado==='vinc')return false; if(f==='sug'&&i.estado!=='sug')return false;
+    if(q.length){const alvo=_monTokens((u.nome||'')+' '+(i.p?.cliente||'')+' '+(i.sg?.p.cliente||'')); if(!q.every(t=>alvo.some(a=>a.includes(t))))return false;}
+    return true;
+  }).sort((a,b)=>info[a.apikey].ordem-info[b.apikey].ordem||(a.nome||'').localeCompare(b.nome||''));
+  lista.innerHTML=linhas.map(u=>{
+    const i=info[u.apikey], k=escHtml(u.apikey), cor=COR[u.status]||'#888';
+    let cli;
+    if(i.estado==='vinc')cli='<div class="mon-n" style="cursor:pointer" onclick="openDet('+i.p.id+')">'+escHtml(i.p.cliente||'#'+i.p.id)+'</div><div class="mon-s">'+(i.p.kwp?i.p.kwp+' kWp · ':'')+'<span class="mon-lk" style="margin-left:0" onclick="monDesvincular('+i.p.id+')">desvincular</span></div>';
+    else if(i.estado==='sug'){const alta=i.sg.s>=.85;
+      cli='<div class="mon-n">'+escHtml(i.sg.p.cliente||'#'+i.sg.p.id)+'</div><div class="mon-s"><span class="mon-tag" style="background:'+(alta?'#e3f4ed;color:#157a5a':'#fdf1d6;color:#9a6b00')+'">'+(alta?'Parece ser (alta)':'Parece ser (conferir)')+'</span><button class="mon-btn p" onclick="monVincular(\''+k+'\','+i.sg.p.id+')">Confirmar</button></div>';}
+    else cli='<div class="mon-s" style="margin:0"><span class="mon-tag" style="background:#eceefb;color:var(--az)">Sem cliente</span></div><div style="display:flex;gap:6px;margin-top:5px"><select id="mon-sel-'+k+'" style="min-width:0;flex:1;padding:5px 8px;border:1px solid var(--cz2);border-radius:8px;font-size:12px">'+opts+'</select><button class="mon-btn" onclick="monVincularEscolhido(\''+k+'\')">Vincular</button></div>';
+    const ult=u.ultimaLeitura?String(u.ultimaLeitura).replace(/^(\d{4})-(\d\d)-(\d\d)[ T]?(\d\d:\d\d)?.*$/,'$3/$2 $4'):'—';
+    const idade=i.velha?'<div class="mon-s" style="color:#D85A30;font-weight:600">sem comunicar há '+(i.h>=48?Math.floor(i.h/24)+' dias':Math.round(i.h)+' h')+'</div>':'';
+    let mp=''; if(i.p){const est=parseFloat(i.p.geracaoMensalEstimada)||(parseFloat(i.p.kwp)>0?parseFloat(i.p.kwp)*5.39*30*0.79:0);
+      const d=new Date(), m1=new Date(d.getFullYear(),d.getMonth()-1,1), g=u.meses?.[m1.getFullYear()+'-'+String(m1.getMonth()+1).padStart(2,'0')];
+      if(est&&g!=null){const pc=Math.round(g/est*100);mp='<div class="mon-s">mês passado <b style="color:'+(pc>=90?'#1D9E75':pc>=75?'#f59e0b':'#D85A30')+'">'+pc+'%</b> da estimada</div>';}}
+    return '<div class="mon-row"><div><div class="mon-n"><span class="mon-dot" style="background:'+cor+'"></span>'+escHtml(u.nome||u.apikey)+'</div><div class="mon-s">'+(ROT[u.status]||'—')+(u.potenciaKw?' · '+u.potenciaKw+' kW':'')+(u.cidade?' · '+escHtml(u.cidade):'')+'</div></div>'
+      +'<div>'+cli+'</div><div class="mon-n" style="font-weight:500">'+kwh(u.hojeKwh)+'</div><div><div class="mon-n" style="font-weight:500;color:#1D9E75">'+kwh(u.mesKwh)+'</div>'+mp+'</div><div><div class="mon-s" style="margin:0">'+ult+'</div>'+idade+'</div></div>';
+  }).join('')||'<div style="padding:22px;text-align:center;color:var(--txts);font-size:13px">Nenhuma usina neste filtro.</div>';
+}
+function monVincular(apikey,pid){
+  db.collection('projetos').doc(String(pid)).update({solplanetApikey:apikey}).then(()=>toast('Usina vinculada','ok')).catch(e=>toast('Erro ao vincular: '+e.message,'er'));
+}
+function monVincularEscolhido(apikey){
+  const v=document.getElementById('mon-sel-'+apikey)?.value; if(!v){toast('Escolha o cliente primeiro','er');return;}
+  monVincular(apikey,v);
+}
+function monDesvincular(pid){
+  if(!confirm('Desvincular a usina deste projeto?'))return;
+  db.collection('projetos').doc(String(pid)).update({solplanetApikey:''}).then(()=>toast('Desvinculado','ok')).catch(e=>toast('Erro: '+e.message,'er'));
+}
+function monVincularTodas(){
+  const sug=Object.values(_monCruzar().sug).filter(x=>x.s>=.85); if(!sug.length)return;
+  if(!confirm('Vincular '+sug.length+' usinas aos clientes sugeridos de confiança alta?\n\nAs marcadas "conferir" ficam de fora: confirme uma a uma. Dá para desvincular depois.'))return;
+  const lote=db.batch(); sug.forEach(x=>lote.update(db.collection('projetos').doc(String(x.p.id)),{solplanetApikey:x.u.apikey}));
+  lote.commit().then(()=>toast(sug.length+' usinas vinculadas','ok')).catch(e=>toast('Erro: '+e.message,'er'));
 }
 function closeDet(){document.getElementById('det-panel').classList.remove('open');document.getElementById('det-backdrop').classList.remove('on');}
 
