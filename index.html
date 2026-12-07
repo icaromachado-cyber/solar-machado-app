@@ -1240,14 +1240,8 @@ tr:hover td{background:#f8f9fd}
             <div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;color:var(--txts)">Tipo de Instalação</label><select id="wb-tipo" onchange="atualizarPreviewWallbox()" style="padding:9px 11px;border:1px solid var(--cz2);border-radius:8px;font-size:13px"><option value="Parede">Fixação na Parede</option><option value="Pedestal">Pedestal</option></select></div>
           </div>
 
-          <div style="display:flex;align-items:center;justify-content:space-between;margin:16px 0 10px">
-            <div style="font-family:'Archivo',system-ui,sans-serif;font-weight:700;font-size:13px;color:var(--az)">💰 Itens do Orçamento</div>
-            <button type="button" class="btn btn-p" onclick="adicionarItemWallbox()" style="padding:5px 12px;font-size:12px">+ Adicionar Item</button>
-          </div>
-          <div id="lista-itens-wallbox" style="display:flex;flex-direction:column;gap:10px"></div>
-          <div id="sem-itens-wallbox" style="font-size:13px;color:var(--txts);text-align:center;padding:16px">
-            Clique em "+ Adicionar Item" para incluir carregador, cabo, disjuntor, mão de obra etc.
-          </div>
+          <div style="font-family:'Archivo',system-ui,sans-serif;font-weight:700;font-size:13px;color:var(--az);margin:16px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--am)">💰 Valor</div>
+          <div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;color:var(--txts)">Valor do orçamento (R$)</label><input type="number" id="wb-valor" min="0" step="0.01" placeholder="Ex: 3500" oninput="atualizarPreviewWallbox()" style="padding:9px 11px;border:1px solid var(--cz2);border-radius:8px;font-size:13px"></div>
 
           <div style="margin:14px 0 4px"><div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;color:var(--txts)">Modalidade</label>
               <select id="wb-modalidade" onchange="atualizarPreviewWallbox()" style="padding:9px 11px;border:1px solid var(--cz2);border-radius:8px;font-size:13px"><option value="avista">À Vista</option><option value="cartao">Cartão de Crédito</option></select></div>
@@ -1300,13 +1294,7 @@ tr:hover td{background:#f8f9fd}
                   <div style="flex:1;display:flex;align-items:center;gap:8px;background:#f7f6f1;border-radius:8px;padding:9px 10px"><div style="width:32px;height:32px;background:#FDC300;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📏</div><div><div style="font-size:8.5px;color:#888;text-transform:uppercase;letter-spacing:.5px">Instalação</div><div style="font-size:15px;font-weight:900;color:#2E3486" id="wbc-tipo">—</div><div style="font-size:9px;color:#555" id="wbc-distancia">—</div></div></div>
                 </div>
               </div>
-              <div style="padding:6px 18px 8px">
-                <div style="font-size:10px;font-weight:700;color:#2E3486;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Itens do Orçamento</div>
-                <div style="border:1px solid #e4e3dc;border-radius:6px;overflow:hidden">
-                  <div style="display:flex;justify-content:space-between;background:#EDECE5;padding:5px 10px;font-size:9px;font-weight:700;color:#333;text-transform:uppercase"><span>Item</span><span style="color:#2E3486">Valor</span></div>
-                  <div id="wbc-itens-rows"></div>
-                </div>
-              </div>
+              
               <div style="margin:6px 18px 10px;background:#FDC300;border-radius:8px;padding:12px 14px;text-align:center">
                 <div style="font-size:9px;font-weight:700;color:rgba(46,52,134,.65);text-transform:uppercase;letter-spacing:1px">Investimento Total</div>
                 <div style="font-size:26px;font-weight:900;color:#2E3486" id="wbc-valor">R$ —</div>
@@ -4060,7 +4048,7 @@ function removerItemWallbox(id){
   atualizarPreviewWallbox();
 }
 function totalWallbox(){
-  return wbItens.reduce((s,i)=>s+(parseFloat(i.qtd)||0)*(parseFloat(i.valor)||0),0);
+  return parseFloat(document.getElementById('wb-valor')?.value)||0;
 }
 function renderListaItensWallbox(){
   const lista=document.getElementById('lista-itens-wallbox');
@@ -4144,8 +4132,8 @@ function limparWallbox(){
   const tipoEl=document.getElementById('wb-tipo'); if(tipoEl) tipoEl.value='Parede';
   const md=document.getElementById('wb-modalidade'); if(md) md.value='avista';
   const cp=document.getElementById('wb-comp'); if(cp) cp.value=WB_COMP_PADRAO;
+  const vl=document.getElementById('wb-valor'); if(vl) vl.value='';
   wbItens=[];
-  renderListaItensWallbox();
   atualizarPreviewWallbox();
 }
 async function gerarPNGWallbox(){
@@ -4166,7 +4154,7 @@ async function gerarPNGWallbox(){
       distancia:parseFloat(g('wb-distancia'))||0, tipo:g('wb-tipo'),
       pagamento:g('wb-pagamento'), obs:g('wb-obs'),
       componentes:g('wb-comp'), modalidade:g('wb-modalidade')||'avista', cartaoOpcoes:[1,2,3,4].map(i=>({n:parseInt(g('wb-cc-n'+i))||0,mostrar:!!document.getElementById('wb-cc-c'+i)?.checked})),
-      itens: wbItens.filter(it=>it.desc),
+      itens: [],
       valor: totalWallbox(),
       status:'Enviada',
       geradoEm:firebase.firestore.FieldValue.serverTimestamp(),
@@ -4303,8 +4291,7 @@ function reabrirOrcamentoWallbox(id){
     s('wb-tipo',o.tipo); s('wb-pagamento',o.pagamento); s('wb-obs',o.obs);
     s('wb-modalidade',o.modalidade||'avista'); s('wb-comp',o.componentes!=null?o.componentes:WB_COMP_PADRAO);
     (o.cartaoOpcoes||[]).forEach((c,k)=>{s('wb-cc-n'+(k+1),c.n);const ck=document.getElementById('wb-cc-c'+(k+1));if(ck)ck.checked=!!c.mostrar;});
-    wbItens=(o.itens||[]).map(it=>({...it,id:it.id||Date.now()+Math.random()}));
-    renderListaItensWallbox();
+    s('wb-valor',o.valor||'');
     atualizarPreviewWallbox();
     toast('Orçamento carregado!','ok');
   },200);
