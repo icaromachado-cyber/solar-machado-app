@@ -855,8 +855,8 @@ tr:hover td{background:#f8f9fd}
     <!-- MONITORAMENTO -->
     <div id="page-monitoramento" class="page">
       <style>
-        .mon-row{display:grid;grid-template-columns:minmax(210px,2fr) minmax(230px,2.2fr) repeat(3,minmax(88px,.9fr));gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--cz)}
-        .mon-row:last-child{border-bottom:0}.mon-head{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--txts);background:#f8f9fd;border-radius:14px 14px 0 0}
+        .mon-row{display:grid;grid-template-columns:minmax(210px,2fr) minmax(230px,2.2fr) repeat(3,minmax(88px,.9fr));gap:12px;align-items:center;padding:12px 16px 8px}
+        .mon-it{border-bottom:1px solid var(--cz)}.mon-it:last-child{border-bottom:0}.mon-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 16px 12px}.mon-hist{padding:4px 16px 16px;max-width:780px}.mon-hist .gs{font-size:11.5px;color:var(--txts)}.mon-head{border-bottom:1px solid var(--cz);padding-bottom:12px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--txts);background:#f8f9fd;border-radius:14px 14px 0 0}
         .mon-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
         .mon-n{font-size:13.5px;font-weight:600;color:var(--txt)}.mon-s{font-size:11.5px;color:var(--txts);margin-top:2px}
         .mon-tag{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:10px;margin-right:6px}
@@ -887,6 +887,7 @@ tr:hover td{background:#f8f9fd}
         </div>
       </div>
       <div class="kpi-grid" id="mon-kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
+      <div id="mon-alertas" style="margin-top:18px"></div>
       <div class="mon-g" id="mon-graficos"></div>
       <div class="card" style="padding:0;margin-top:18px;overflow:hidden">
         <div class="mon-row mon-head"><div>Usina</div><div>Cliente</div><div>Hoje</div><div>Este mês</div><div>Última leitura</div></div>
@@ -2574,22 +2575,22 @@ function _monIdadeH(u){
 }
 function _monInfo(u,cr){
   const h=_monIdadeH(u), velha=h!=null&&h>36;
-  const prob=u.status==='erro'||u.status==='offline'||u.status==='alerta'||velha;
+  const baixa=_monBaixa(u), prob=u.status==='erro'||u.status==='offline'||u.status==='alerta'||velha||baixa;
   const p=cr.ligadas[u.apikey], sg=cr.sug[u.apikey];
   const estado=p?'vinc':sg?'sug':'sem';
-  const ordem=(u.status==='erro'?0:u.status==='offline'?1:u.status==='alerta'?2:velha?3:9)*10+(estado==='sem'?1:estado==='sug'?2:3);
-  return {h,velha,prob,p,sg,estado,ordem};
+  const ordem=(u.status==='erro'?0:u.status==='offline'?1:u.status==='alerta'?2:velha?3:baixa?4:9)*10+(estado==='sem'?1:estado==='sug'?2:3);
+  return {h,velha,baixa,prob,p,sg,estado,ordem};
 }
 function _monAtualizar(){
   const pg=document.getElementById('page-monitoramento');
   if(pg&&pg.classList.contains('on'))renderMonUsinas();
   const b=document.getElementById('badge-monitor'); if(!b)return;
-  const cr=_monCruzar(), n=Object.values(SOLPLANET).filter(u=>(cr.ligadas[u.apikey]||!MON_OCULTAS.has(u.apikey))&&_monInfo(u,cr).prob).length;
+  _monCalcMed(); const cr=_monCruzar(), n=Object.values(SOLPLANET).filter(u=>(cr.ligadas[u.apikey]||!MON_OCULTAS.has(u.apikey))&&_monInfo(u,cr).prob).length;
   b.style.display=n?'':'none'; b.textContent=n;
 }
 function renderMonUsinas(){
   const lista=document.getElementById('mon-lista'); if(!lista)return;
-  const todas=Object.values(SOLPLANET), cr=_monCruzar();
+  _monCalcMed(); const todas=Object.values(SOLPLANET), cr=_monCruzar();
   const oc=todas.filter(u=>MON_OCULTAS.has(u.apikey)&&!cr.ligadas[u.apikey]);
   const us=todas.filter(u=>!oc.includes(u)), f=document.getElementById('mon-filtro').value;
   const info={}; todas.forEach(u=>{info[u.apikey]=_monInfo(u,cr);});
@@ -2603,7 +2604,7 @@ function renderMonUsinas(){
   document.getElementById('mon-kpis').innerHTML=kp('kpi-ib','Usinas',us.length)+kp('kpi-ig','Funcionando',nOk)+kp(nProb?'kpi-ir':'kpi-ig','Precisam de atenção',nProb)
     +kp('kpi-iy','Sem cliente vinculado',nSem,nSug?nSug+' com sugestão':'')+kp('kpi-ib','Geração hoje',hoje.toLocaleString('pt-BR',{maximumFractionDigits:0})+' kWh');
   const nAlta=Object.values(cr.sug).filter(x=>x.s>=.85).length, bt=document.getElementById('mon-todas'); bt.style.display=nAlta?'':'none'; bt.textContent='Vincular as '+nAlta+' de confiança alta';
-  _monGraficos(us,cr);
+  monAlertas(us,cr,info); _monGraficos(us,cr);
   if(!todas.length){lista.innerHTML='<div style="padding:28px;text-align:center;color:var(--txts);font-size:13px">Nenhuma usina sincronizada ainda. O robô do Solplanet grava os dados todo dia às 06:00.</div>';return;}
   const q=_monTokens(document.getElementById('mon-busca').value);
   const opts='<option value="">Escolher cliente…</option>'+cr.livres.slice().sort((a,b)=>(a.cliente||'').localeCompare(b.cliente||'')).map(p=>'<option value="'+p.id+'">'+escHtml(p.cliente||'#'+p.id)+(p.uc?' · UC '+escHtml(p.uc):'')+'</option>').join('');
@@ -2627,8 +2628,8 @@ function renderMonUsinas(){
     let mp=''; if(i.p){const est=parseFloat(i.p.geracaoMensalEstimada)||(parseFloat(i.p.kwp)>0?parseFloat(i.p.kwp)*5.39*30*0.79:0);
       const d=new Date(), m1=new Date(d.getFullYear(),d.getMonth()-1,1), g=u.meses?.[m1.getFullYear()+'-'+String(m1.getMonth()+1).padStart(2,'0')];
       if(est&&g!=null){const pc=Math.round(g/est*100);mp='<div class="mon-s">mês passado <b style="color:'+(pc>=90?'#1D9E75':pc>=75?'#f59e0b':'#D85A30')+'">'+pc+'%</b> da estimada</div>';}}
-    return '<div class="mon-row"><div><div class="mon-n"><span class="mon-dot" style="background:'+cor+'"></span>'+escHtml(u.nome||u.apikey)+'</div><div class="mon-s">'+(ROT[u.status]||'—')+(u.potenciaKw?' · '+u.potenciaKw+' kW':'')+(u.cidade?' · '+escHtml(u.cidade):'')+(i.estado!=='vinc'?' · <span class="mon-lk" style="margin-left:0" onclick="monOcultar(\''+k+'\','+(f==='ocultas'?'false':'true')+')">'+(f==='ocultas'?'mostrar de novo':'não é cliente · ocultar')+'</span>':'')+'</div></div>'
-      +'<div>'+cli+'</div><div class="mon-n" style="font-weight:500">'+kwh(u.hojeKwh)+'</div><div><div class="mon-n" style="font-weight:500;color:#1D9E75">'+kwh(u.mesKwh)+'</div>'+mp+'</div><div><div class="mon-s" style="margin:0">'+ult+'</div>'+idade+'</div></div>';
+    return '<div class="mon-it"><div class="mon-row"><div><div class="mon-n"><span class="mon-dot" style="background:'+cor+'"></span>'+escHtml(u.nome||u.apikey)+'</div><div class="mon-s">'+(ROT[u.status]||'—')+(u.potenciaKw?' · '+u.potenciaKw+' kW':'')+(u.cidade?' · '+escHtml(u.cidade):'')+(i.estado!=='vinc'?' · <span class="mon-lk" style="margin-left:0" onclick="monOcultar(\''+k+'\','+(f==='ocultas'?'false':'true')+')">'+(f==='ocultas'?'mostrar de novo':'não é cliente · ocultar')+'</span>':'')+'</div></div>'
+      +'<div>'+cli+'</div><div class="mon-n" style="font-weight:500">'+kwh(u.hojeKwh)+'</div><div><div class="mon-n" style="font-weight:500;color:#1D9E75">'+kwh(u.mesKwh)+'</div>'+mp+'</div><div><div class="mon-s" style="margin:0">'+ult+'</div>'+idade+'</div></div>'+_monExtra(u,i)+'</div>';
   }).join('')||'<div style="padding:22px;text-align:center;color:var(--txts);font-size:13px">Nenhuma usina neste filtro.</div>';
 }
 function _monGraficos(us,cr){
@@ -2678,9 +2679,115 @@ function _monGraficos(us,cr){
     +card('Quem rendeu menos que o estimado','Mês passado, só clientes vinculados · os piores primeiro',g4);
   if(!document.getElementById('mon-tip')){
     document.body.insertAdjacentHTML('beforeend','<div id="mon-tip"></div>');
-    const tip=document.getElementById('mon-tip'), alvo=e=>e.target.closest&&e.target.closest('#mon-graficos [data-tip]');
+    const tip=document.getElementById('mon-tip'), alvo=e=>e.target.closest&&e.target.closest('#page-monitoramento [data-tip]');
     document.addEventListener('mousemove',e=>{const a=alvo(e); if(!a){tip.style.display='none';return;} tip.textContent=a.getAttribute('data-tip'); tip.style.display='block'; tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px'; tip.style.top=(e.clientY+16)+'px';});
   }
+}
+// ── Alertas, comparação justa, histórico, chamados e relatório ──
+let _MON_MED=0, MON_ABERTAS=new Set();
+const _monNf=(v,d=0)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+function _monDiasCompletos(u){const h=hojeLocal();return Object.entries(u.dias||{}).filter(([k])=>k<h).sort((a,b)=>a[0]<b[0]?-1:1);}
+function _monRend7(u){ // kWh por kWp (média dos últimos 7 dias fechados); null se faltar dado
+  const kw=+u.potenciaKw; if(!(kw>0))return null;
+  const d=_monDiasCompletos(u).slice(-7); if(d.length<3)return null;
+  return d.reduce((s,x)=>s+(+x[1]||0),0)/d.length/kw;
+}
+function _monCalcMed(){
+  const v=Object.values(SOLPLANET).filter(u=>u.status==='normal').map(_monRend7).filter(x=>x!=null&&x>0).sort((a,b)=>a-b);
+  _MON_MED=v.length>=5?v[Math.floor(v.length/2)]:0; // só compara com 5+ usinas
+}
+function _monBaixa(u){const r=_monRend7(u);return _MON_MED>0&&r!=null&&r<_MON_MED*.6;}
+function _monMotivos(u,i){
+  const m=[]; if(u.status==='erro')m.push('em erro'); if(u.status==='offline')m.push('offline'); if(u.status==='alerta')m.push('com alerta no inversor');
+  if(i.velha)m.push('sem comunicar há '+(i.h>=48?Math.floor(i.h/24)+' dias':Math.round(i.h)+' h'));
+  if(i.baixa)m.push('gerando só '+_monNf(_monRend7(u)/_MON_MED*100)+'% do normal das outras usinas');
+  return m;
+}
+function _monChamadosAbertos(pid){return CHAMADOS.filter(c=>c.projetoId===pid&&c.status!=='Resolvido');}
+function monAlertas(us,cr,info){
+  const el=document.getElementById('mon-alertas'); if(!el)return;
+  const l=us.filter(u=>info[u.apikey].prob).sort((a,b)=>info[a.apikey].ordem-info[b.apikey].ordem);
+  if(!l.length){el.innerHTML='<div class="mon-gc" style="border-color:#bfe6d6;background:#f3fbf7"><h3 style="color:#157a5a">✓ Nenhum alerta agora</h3><div class="gs" style="margin:2px 0 0">Todas as usinas estão comunicando e gerando dentro do esperado.</div></div>';return;}
+  el.innerHTML='<div class="mon-gc" style="border-color:#f3c9bb"><h3 style="color:#b8431f">⚠ '+l.length+' '+(l.length>1?'usinas precisam':'usina precisa')+' de atenção</h3><div class="gs">Ordenadas pela gravidade · "Abrir chamado" já vem preenchido</div><div style="max-height:300px;overflow:auto">'
+   +l.map(u=>{const i=info[u.apikey], p=i.p, k=escHtml(u.apikey), ab=p?_monChamadosAbertos(p.id).length:0;
+     return '<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--cz);flex-wrap:wrap"><div style="flex:1;min-width:200px"><div class="mon-n">'+escHtml(p?.cliente||u.nome||u.apikey)+'</div><div class="mon-s" style="color:#b8431f">'+escHtml(_monMotivos(u,i).join(' · '))+'</div></div>'
+      +(ab?'<span class="mon-tag" style="background:#fdf1d6;color:#9a6b00;margin:0">'+ab+' chamado'+(ab>1?'s':'')+' aberto'+(ab>1?'s':'')+'</span>':'')
+      +(p?'<button class="mon-btn p" onclick="monChamado(\''+k+'\')">Abrir chamado</button>':'<span class="mon-s">vincule a um cliente para abrir chamado</span>')
+      +'<button class="mon-btn" onclick="monHist(\''+k+'\',true)">Histórico</button></div>';}).join('')+'</div></div>';
+}
+function monChamado(apikey){
+  const u=SOLPLANET[apikey], cr=_monCruzar(), p=cr.ligadas[apikey]; if(!u||!p)return;
+  const m=_monMotivos(u,_monInfo(u,cr)).join('; ')||'verificação da usina';
+  go('chamados'); openModalChamado(p.id);
+  document.getElementById('mc-tipo').value='Problema no Inversor';
+  document.getElementById('mc-pri').value=(u.status==='erro'||u.status==='offline')?'Alta':'Normal';
+  document.getElementById('mc-desc').value='Monitoramento Solplanet ('+new Date().toLocaleDateString('pt-BR')+'): usina '+m+'.';
+}
+function monHist(apikey,rolar){
+  if(MON_ABERTAS.has(apikey)&&!rolar)MON_ABERTAS.delete(apikey); else MON_ABERTAS.add(apikey);
+  const f=document.getElementById('mon-filtro'); if(rolar){f.value='';document.getElementById('mon-busca').value='';}
+  renderMonUsinas();
+  if(rolar){const e=document.getElementById('mon-h-'+apikey); if(e)e.scrollIntoView({behavior:'smooth',block:'center'});}
+}
+function _monEstDia(p){const est=parseFloat(p?.geracaoMensalEstimada)||(parseFloat(p?.kwp)>0?parseFloat(p.kwp)*5.39*30*0.79:0);return est/30;}
+function _monHistHtml(u,p){
+  const d=Object.entries(u.dias||{}).sort((a,b)=>a[0]<b[0]?-1:1).slice(-30);
+  if(d.length<2)return '<div class="mon-vazio">O histórico diário começa a aparecer depois das próximas coletas.</div>';
+  const est=p?_monEstDia(p):0, W=640,H=170,pl=40,pr=8,pt=12,pb=22, mx=Math.max(est,...d.map(x=>+x[1]||0),1), top=Math.ceil(mx*1.1), bw=(W-pl-pr)/d.length, w=Math.max(3,bw*.7), yv=v=>pt+(H-pt-pb)*(1-v/top);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="Geração diária dos últimos 30 dias">';
+  [0,.5,1].forEach(f=>{const y=yv(top*f);s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="#e4e6f0"/><text x="'+(pl-5)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="#555a74">'+_monNf(top*f)+'</text>';});
+  d.forEach((x,i)=>{const v=+x[1]||0, bx=pl+i*bw+(bw-w)/2, y=yv(v), dt=x[0].slice(8)+'/'+x[0].slice(5,7), baixo=est>0&&v<est*.5;
+    s+='<g data-tip="'+dt+': '+_monNf(v,1)+' kWh'+(est?' · estimado '+_monNf(est,1):'')+'"><rect x="'+(pl+i*bw)+'" y="'+pt+'" width="'+bw+'" height="'+(H-pt-pb)+'" fill="transparent"/><rect x="'+bx+'" y="'+y+'" width="'+w+'" height="'+Math.max(0,yv(0)-y)+'" rx="2" fill="'+(baixo?'#D85A30':'#2E3486')+'"/></g>';
+    if(i%5===0||i===d.length-1)s+='<text x="'+(bx+w/2)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10" fill="#555a74">'+dt+'</text>';});
+  if(est)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yv(est)+'" y2="'+yv(est)+'" stroke="#7b8099" stroke-width="2" stroke-dasharray="5 4"/>';
+  s+='</svg>';
+  const tot=d.reduce((a,x)=>a+(+x[1]||0),0), r=_monRend7(u);
+  return '<div class="gs" style="margin:0 0 6px">Últimos '+d.length+' dias · '+_monNf(tot)+' kWh no total'+(est?' · linha tracejada = estimativa diária ('+_monNf(est,1)+' kWh) · barras vermelhas: menos de 50% dela':'')+(r!=null&&_MON_MED?' · rendimento 7 dias: <b>'+_monNf(r,2)+' kWh/kWp</b> (mediana das usinas: '+_monNf(_MON_MED,2)+')':'')+'</div>'+s;
+}
+function _monExtra(u,i){
+  const k=escHtml(u.apikey), p=i.p, ab=p?_monChamadosAbertos(p.id).length:0, r=_monRend7(u), aberto=MON_ABERTAS.has(u.apikey);
+  let rd=''; if(r!=null&&_MON_MED){const pc=r/_MON_MED*100; rd='<span class="mon-tag" style="background:'+(pc>=85?'#e3f4ed;color:#157a5a':pc>=60?'#fdf1d6;color:#9a6b00':'#fbe4dc;color:#b8431f')+'" data-tip="Média dos últimos 7 dias dividida pela potência da usina, comparada com a mediana das usinas">'+_monNf(r,2)+' kWh/kWp · '+_monNf(pc)+'% da mediana</span>';}
+  return '<div class="mon-act">'+rd
+    +(ab?'<span class="mon-tag" style="background:#fdf1d6;color:#9a6b00;cursor:pointer" onclick="openDet('+p.id+')">'+ab+' chamado'+(ab>1?'s':'')+' aberto'+(ab>1?'s':'')+'</span>':'')
+    +'<button class="mon-btn" onclick="monHist(\''+k+'\')">'+(aberto?'Fechar histórico':'Histórico 30 dias')+'</button>'
+    +(p?'<button class="mon-btn" onclick="monChamado(\''+k+'\')">Abrir chamado</button><button class="mon-btn" onclick="monRelatorio(\''+k+'\')">Relatório do mês</button>':'')+'</div>'
+    +(aberto?'<div id="mon-h-'+k+'" class="mon-hist">'+_monHistHtml(u,p)+'</div>':'');
+}
+// Relatório mensal para o cliente
+const MON_CO2=0.0817; // kg de CO₂ evitados por kWh (média do sistema elétrico brasileiro; valor aproximado)
+function monRelatorio(apikey,mes){
+  const u=SOLPLANET[apikey], p=_monCruzar().ligadas[apikey]; if(!u||!p)return;
+  const d=new Date(), padrao=new Date(d.getFullYear(),d.getMonth()-1,1), mk=mes||(padrao.getFullYear()+'-'+String(padrao.getMonth()+1).padStart(2,'0'));
+  const meses=Object.keys(u.meses||{}).sort().reverse(); if(!meses.includes(mk)&&!meses.length){toast('Ainda não há meses coletados','er');return;}
+  const chave=meses.includes(mk)?mk:meses[0], g=+u.meses[chave]||0, est=parseFloat(p.geracaoMensalEstimada)||(parseFloat(p.kwp)>0?parseFloat(p.kwp)*5.39*30*0.79:0);
+  const tarifa=parseFloat(localStorage.getItem('mon_tarifa'))||0.95, pc=est?g/est*100:null, eco=g*tarifa, co2=g*MON_CO2, arv=co2/20;
+  const NM=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'], nm=NM[+chave.slice(5)-1]+' de '+chave.slice(0,4);
+  const texto='☀️ *Relatório de geração — '+nm+'*\n\nOlá, '+(p.cliente||'')+'! Segue o resumo do seu sistema solar:\n\n• Geração no mês: *'+_monNf(g)+' kWh*'+(est?'\n• Estimativa do projeto: '+_monNf(est)+' kWh ('+_monNf(pc)+'%)':'')+'\n• Economia aproximada: *R$ '+eco.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'* (tarifa de R$ '+tarifa.toLocaleString('pt-BR',{minimumFractionDigits:2})+'/kWh)\n• CO₂ evitado: '+_monNf(co2)+' kg (cerca de '+_monNf(arv)+' árvores em 1 ano)\n\nQualquer dúvida, é só chamar.\n_Solar Machado Engenharia_';
+  let m=document.getElementById('mon-rel'); if(!m){m=document.createElement('div');m.id='mon-rel';m.style.cssText='position:fixed;inset:0;background:rgba(18,20,43,.55);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(m);}
+  window._monRel={apikey,texto,nm};
+  m.innerHTML='<div style="background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:22px"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:16px;color:var(--az)">Relatório do cliente</h3><button class="mon-btn" onclick="document.getElementById(\'mon-rel\').remove()">Fechar</button></div>'
+   +'<div style="display:flex;gap:8px;margin:14px 0;flex-wrap:wrap"><select onchange="monRelatorio(\''+escHtml(apikey)+'\',this.value)" style="padding:6px 9px;border:1px solid var(--cz2);border-radius:8px;font-size:12.5px">'+meses.map(x=>'<option value="'+x+'"'+(x===chave?' selected':'')+'>'+NM[+x.slice(5)-1]+'/'+x.slice(0,4)+'</option>').join('')+'</select>'
+   +'<label style="font-size:12.5px;display:flex;align-items:center;gap:6px">Tarifa R$/kWh <input type="number" step="0.01" min="0" value="'+tarifa+'" onchange="localStorage.setItem(\'mon_tarifa\',this.value);monRelatorio(\''+escHtml(apikey)+'\',\''+chave+'\')" style="width:78px;padding:5px 7px;border:1px solid var(--cz2);border-radius:8px"></label></div>'
+   +'<div style="border:1px solid var(--cz);border-radius:12px;padding:16px"><div style="font-size:12px;color:var(--txts)">'+nm+'</div><div style="font-size:15px;font-weight:700;margin:2px 0 12px">'+escHtml(p.cliente||'')+(p.kwp?' · '+p.kwp+' kWp':'')+'</div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="mon-s">Geração</div><div style="font-size:22px;font-weight:700;color:#1D9E75">'+_monNf(g)+' kWh</div></div><div><div class="mon-s">Economia aproximada</div><div style="font-size:22px;font-weight:700;color:var(--az)">R$ '+_monNf(eco)+'</div></div>'
+   +'<div><div class="mon-s">Estimado no projeto</div><div style="font-size:16px;font-weight:600">'+(est?_monNf(est)+' kWh':'—')+'</div></div><div><div class="mon-s">Rendimento</div><div style="font-size:16px;font-weight:600;color:'+(pc==null?'inherit':pc>=90?'#1D9E75':pc>=75?'#b97c00':'#D85A30')+'">'+(pc==null?'—':_monNf(pc)+'%')+'</div></div></div>'
+   +'<div class="mon-s" style="margin-top:12px">🌱 '+_monNf(co2)+' kg de CO₂ evitados (≈ '+_monNf(arv)+' árvores em 1 ano) · valores aproximados</div></div>'
+   +'<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-y" onclick="navigator.clipboard.writeText(window._monRel.texto).then(()=>toast(\'Texto copiado — cole no WhatsApp\',\'ok\'))" style="padding:8px 14px;font-size:13px">Copiar texto p/ WhatsApp</button><button class="mon-btn" onclick="monRelatorioPdf()">Imprimir / salvar PDF</button></div></div>';
+}
+function monRelatorioPdf(){
+  const r=window._monRel; if(!r)return; const w=window.open('','_blank'); if(!w){toast('Libere pop-ups para imprimir','er');return;}
+  const h=escHtml(r.texto).replace(/\*([^*]+)\*/g,'<b>$1</b>').replace(/_([^_]+)_/g,'<i>$1</i>').replace(/\n/g,'<br>');
+  w.document.write('<html><head><title>Relatório '+escHtml(r.nm)+'</title></head><body style="font-family:Arial,sans-serif;max-width:640px;margin:40px auto;font-size:15px;line-height:1.6;color:#12142b">'+h+'</body></html>'); w.document.close(); w.focus(); setTimeout(()=>w.print(),300);
+}
+function _monCorProjeto(p,cr){ // cor do pino pelo estado da usina vinculada; null = sem usina (cor normal por potência)
+  const u=Object.values(SOLPLANET).find(x=>x.apikey===p.solplanetApikey); if(!u)return null;
+  const i=_monInfo(u,cr||_monCruzar());
+  return u.status==='erro'?'#D85A30':(u.status==='offline'||i.velha)?'#6b7088':(u.status==='alerta'||i.baixa)?'#f59e0b':'#1D9E75';
+}
+function _monLegendaMapa(){
+  const box=document.getElementById('mapa-leaflet')?.parentElement; if(!box||document.getElementById('mapa-leg'))return;
+  box.insertAdjacentHTML('beforeend','<div id="mapa-leg" style="position:absolute;left:10px;bottom:10px;z-index:999;background:rgba(255,255,255,.94);border:1px solid #e4e3dc;border-radius:10px;padding:8px 11px;font-size:11.5px;line-height:1.7;box-shadow:0 2px 8px rgba(0,0,0,.12)"><b style="font-size:11px">Situação da usina</b>'
+   +[['#1D9E75','Funcionando'],['#f59e0b','Alerta / gerando pouco'],['#D85A30','Com erro'],['#6b7088','Offline / sem comunicar'],['#2E3486','Sem monitoramento vinculado']].map(x=>'<div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+x[0]+';margin-right:7px"></span>'+x[1]+'</div>').join('')+'</div>');
 }
 function monOcultar(apikey,ocultar){
   const l=new Set(MON_OCULTAS); ocultar?l.add(apikey):l.delete(apikey);
@@ -4163,12 +4270,12 @@ function reabrirOrcamentoWallbox(id){
 let _leafletMap=null,_mapaMarkers=[],_mapaMarkersById={};
 const COORDS_FIXAS={1:[-5.0934,-42.7967],2:[-4.874055,-42.138847],3:[-4.9761,-44.7834],4:[-5.162702,-42.786701],5:[-5.162702,-42.786701],6:[-5.0650,-42.8200],7:[-5.0950,-42.8750],8:[-5.0850,-42.8100],9:[-7.2333,-43.0333],10:[-5.1100,-42.8000],11:[-5.0780,-42.8100],12:[-5.0785,-42.8105],13:[-5.1170,-42.7870],14:[-5.1350,-42.7900],15:[-5.1150,-42.7950],16:[-5.1450,-42.7830],17:[-5.0700,-42.8050],18:[-5.0900,-42.8050],19:[-5.0950,-42.8000],20:[-5.1050,-42.8300],21:[-5.1355,-42.7905],22:[-5.1360,-42.7890],23:[-5.1340,-42.7910],24:[-5.0800,-42.8020],25:[-5.0600,-42.7800],26:[-5.1000,-42.8100],27:[-5.1100,-42.8050],28:[-5.1370,-42.7880],29:[-5.0850,-42.8020],31:[-5.0650,-42.8150],33:[-5.1172,-42.7587],34:[-5.1167,-42.4678],35:[-5.5500,-42.6800],36:[-5.0700,-42.8300]};
 function iniciarLeafletMap(){if(_leafletMap)return;if(typeof L==='undefined'){setTimeout(iniciarLeafletMap,400);return;}const el=document.getElementById('mapa-leaflet');if(!el){setTimeout(iniciarLeafletMap,400);return;}_leafletMap=L.map('mapa-leaflet').setView([-5.0892,-42.8019],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(_leafletMap);setTimeout(()=>_leafletMap.invalidateSize(),200);}
-function criarPinSolar(kwp,destaque=false){const k=parseFloat(kwp)||0;const size=destaque?44:k>=20?36:k>=10?30:26;const cor=destaque?'#e74c3c':k>=20?'#FDC300':k>=10?'#2E3486':'#4a52c8';const borda=destaque?'rgba(231,76,60,.5)':'rgba(0,0,0,.3)';const ring=destaque?'<circle cx="14" cy="14" r="12" fill="none" stroke="rgba(231,76,60,.35)" stroke-width="4"/>':'';const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+(size+8)+'" viewBox="0 0 28 36">'+ring+'<path d="M14 0C6.268 0 0 6.268 0 14c0 9.333 14 22 14 22S28 23.333 28 14C28 6.268 21.732 0 14 0z" fill="'+cor+'" stroke="'+borda+'" stroke-width="'+(destaque?2.5:1.5)+'"/><circle cx="14" cy="14" r="5" fill="rgba(255,255,255,.9)"/></svg>';return L.divIcon({html:svg,className:'',iconSize:[size,size+8],iconAnchor:[size/2,size+8],popupAnchor:[0,-(size+8)]});}
+function criarPinSolar(kwp,destaque=false,corStatus=null){const k=parseFloat(kwp)||0;const size=destaque?44:k>=20?36:k>=10?30:26;const cor=corStatus||(destaque?'#e74c3c':k>=20?'#FDC300':k>=10?'#2E3486':'#4a52c8');const borda=destaque?'rgba(231,76,60,.5)':'rgba(0,0,0,.3)';const ring=destaque?'<circle cx="14" cy="14" r="12" fill="none" stroke="rgba(231,76,60,.35)" stroke-width="4"/>':'';const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+(size+8)+'" viewBox="0 0 28 36">'+ring+'<path d="M14 0C6.268 0 0 6.268 0 14c0 9.333 14 22 14 22S28 23.333 28 14C28 6.268 21.732 0 14 0z" fill="'+cor+'" stroke="'+borda+'" stroke-width="'+(destaque?2.5:1.5)+'"/><circle cx="14" cy="14" r="5" fill="rgba(255,255,255,.9)"/></svg>';return L.divIcon({html:svg,className:'',iconSize:[size,size+8],iconAnchor:[size/2,size+8],popupAnchor:[0,-(size+8)]});}
 
 function destacarClienteMapa(projId){
   // Reset todos os markers e cards
   Object.entries(_mapaMarkersById).forEach(([id,info])=>{
-    info.marker.setIcon(criarPinSolar(info.kwp,false));
+    info.marker.setIcon(criarPinSolar(info.kwp,false,info.cor));
     const card=document.getElementById('mcard-'+id);
     if(card){card.style.border='1px solid #e4e3dc';card.style.boxShadow='';}
   });
@@ -4279,6 +4386,7 @@ async function renderMapa(){
   if(!_leafletMap){setTimeout(renderMapa,500);return;}
   _mapaMarkers.forEach(m=>_leafletMap.removeLayer(m));
   _mapaMarkers=[];_mapaMarkersById={};
+  _monCalcMed(); const _mc=_monCruzar(); _monLegendaMapa();
   const bounds=[];const jitter=()=>(Math.random()-0.5)*0.003;
   PROJETOS.forEach(p=>{
     const coord=COORDS_FIXAS[p.id]||(p.lat&&p.lng?[+p.lat,+p.lng]:null);
@@ -4288,10 +4396,10 @@ async function renderMapa(){
     const wppNum=(p.tel||'').replace(/[^0-9]/g,'');
     const mapsLink='https://www.google.com/maps?q='+lat+','+lng;
     const popup='<div style="font-size:13px;min-width:160px"><strong>'+(p.cliente||'—')+'</strong><br><span style="font-size:11px;color:#888">'+(p.end||'')+'</span><br><span style="font-size:13px;color:#2E3486;font-weight:700">'+kwp.toFixed(2)+' kWp</span><br><br><a href="'+mapsLink+'" target="_blank" style="color:#2E3486;font-size:12px">🗺 Maps</a>'+(wppNum?' &nbsp;<a href="https://wa.me/'+wppNum+'" target="_blank" style="color:#1D9E75;font-size:12px">💬 WhatsApp</a>':'')+'</div>';
-    const marker=L.marker([lat,lng],{icon:criarPinSolar(kwp)}).bindPopup(popup,{maxWidth:240}).addTo(_leafletMap);
+    const cor=_monCorProjeto(p,_mc), marker=L.marker([lat,lng],{icon:criarPinSolar(kwp,false,cor)}).bindPopup(popup,{maxWidth:240}).addTo(_leafletMap);
     marker.on('click',()=>destacarClienteMapa(p.id));
     _mapaMarkers.push(marker);
-    _mapaMarkersById[p.id]={marker,lat,lng,kwp};
+    _mapaMarkersById[p.id]={marker,lat,lng,kwp,cor};
     bounds.push([lat,lng]);
   });
   if(bounds.length>1)_leafletMap.fitBounds(bounds,{padding:[40,40]});
