@@ -1257,6 +1257,7 @@ tr:hover td{background:#f8f9fd}
                 <div style="font-size:10px;color:var(--txts);font-weight:600;text-transform:uppercase">Prazo</div><div style="font-size:10px;color:var(--txts);font-weight:600;text-transform:uppercase">Valor da Parcela</div><div style="font-size:10px;color:var(--txts);font-weight:600;text-transform:uppercase">Mostrar na prévia?</div>
                 <select id="wb-cc-n1" onchange="atualizarPreviewWallbox()" style="padding:8px 10px;border:1px solid var(--cz2);border-radius:7px;font-size:13px;width:70px"><option value="1">1x</option><option value="2">2x</option><option value="3" selected>3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option><option value="7">7x</option><option value="8">8x</option><option value="9">9x</option><option value="10">10x</option><option value="11">11x</option><option value="12">12x</option><option value="13">13x</option><option value="14">14x</option><option value="15">15x</option><option value="16">16x</option><option value="17">17x</option><option value="18">18x</option></select><div id="wb-cc-v1" style="padding:8px 10px;font-size:13px;font-weight:600;color:var(--az)">R$ —</div><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="wb-cc-c1" checked onchange="atualizarPreviewWallbox()"> Sim</label><select id="wb-cc-n2" onchange="atualizarPreviewWallbox()" style="padding:8px 10px;border:1px solid var(--cz2);border-radius:7px;font-size:13px;width:70px"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option><option value="6" selected>6x</option><option value="7">7x</option><option value="8">8x</option><option value="9">9x</option><option value="10">10x</option><option value="11">11x</option><option value="12">12x</option><option value="13">13x</option><option value="14">14x</option><option value="15">15x</option><option value="16">16x</option><option value="17">17x</option><option value="18">18x</option></select><div id="wb-cc-v2" style="padding:8px 10px;font-size:13px;font-weight:600;color:var(--az)">R$ —</div><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="wb-cc-c2" checked onchange="atualizarPreviewWallbox()"> Sim</label><select id="wb-cc-n3" onchange="atualizarPreviewWallbox()" style="padding:8px 10px;border:1px solid var(--cz2);border-radius:7px;font-size:13px;width:70px"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option><option value="7">7x</option><option value="8">8x</option><option value="9">9x</option><option value="10" selected>10x</option><option value="11">11x</option><option value="12">12x</option><option value="13">13x</option><option value="14">14x</option><option value="15">15x</option><option value="16">16x</option><option value="17">17x</option><option value="18">18x</option></select><div id="wb-cc-v3" style="padding:8px 10px;font-size:13px;font-weight:600;color:var(--az)">R$ —</div><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="wb-cc-c3" checked onchange="atualizarPreviewWallbox()"> Sim</label><select id="wb-cc-n4" onchange="atualizarPreviewWallbox()" style="padding:8px 10px;border:1px solid var(--cz2);border-radius:7px;font-size:13px;width:70px"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option><option value="7">7x</option><option value="8">8x</option><option value="9">9x</option><option value="10">10x</option><option value="11">11x</option><option value="12" selected>12x</option><option value="13">13x</option><option value="14">14x</option><option value="15">15x</option><option value="16">16x</option><option value="17">17x</option><option value="18">18x</option></select><div id="wb-cc-v4" style="padding:8px 10px;font-size:13px;font-weight:600;color:var(--az)">R$ —</div><label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="wb-cc-c4" checked onchange="atualizarPreviewWallbox()"> Sim</label>
               </div></div></div>
+          <div style="display:flex;flex-direction:column;gap:4px;margin:14px 0 0"><label style="font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;color:var(--txts)">Componentes (um por linha)</label><textarea id="wb-comp" rows="6" oninput="atualizarPreviewWallbox()" style="padding:9px 11px;border:1px solid var(--cz2);border-radius:8px;font-size:13px;font-family:inherit">Quadro de distribuição&#10;Disjuntor bipolar de 40 A&#10;Proteção DR e DPS&#10;Cabeamento elétrico e aterramento&#10;Infraestrutura e acessórios de conexão&#10;Instalação do Wallbox</textarea></div>
           <div class="fg" style="display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0">
             <div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;color:var(--txts)">Condição de Pagamento</label><input type="text" id="wb-pagamento" placeholder="Ex: À vista ou em até 3x no cartão" oninput="atualizarPreviewWallbox()" style="padding:9px 11px;border:1px solid var(--cz2);border-radius:8px;font-size:13px"></div>
             <div style="display:flex;flex-direction:column;gap:4px"><label style="font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;color:var(--txts)">Observações</label><textarea id="wb-obs" oninput="atualizarPreviewWallbox()" style="padding:9px 11px;border:1px solid var(--cz2);border-radius:8px;font-size:13px;min-height:60px"></textarea></div>
@@ -1312,6 +1313,7 @@ tr:hover td{background:#f8f9fd}
                 <div style="font-size:10px;color:rgba(46,52,134,.6);margin-top:3px" id="wbc-pagamento-sub"></div>
               </div>
               <div id="wbc-cartao" style="display:none;margin:0 18px 10px;border:1px solid #e4e3dc;border-radius:8px;overflow:hidden"><div style="background:#EDECE5;padding:5px 10px;font-size:9px;font-weight:700;color:#333;text-transform:uppercase">💳 Parcelado no Cartão de Crédito</div><div id="wbc-cartao-rows"></div></div>
+              <div id="wbc-comp-wrap" style="margin:0 18px 10px;padding:2px 0"><div style="font-size:9.5px;font-weight:700;color:#2E3486;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Componentes</div><div id="wbc-comp" style="font-size:9.5px;color:#333;line-height:2"></div></div>
               <div id="wbc-obs-wrap" style="display:none;margin:0 18px 10px;background:#f7f6f1;border-radius:8px;padding:9px 12px">
                 <div style="font-size:8.5px;font-weight:700;color:#2E3486;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px">Observações</div>
                 <div style="font-size:10.5px;color:#444;line-height:1.5" id="wbc-obs">—</div>
@@ -4037,6 +4039,7 @@ function limparProposta(){_editandoOrcamentoId=null;_numeroPropostaAtual=null;_d
 // ORÇAMENTO WALLBOX
 // ══════════════════════════════════════════
 let wbItens=[];
+const WB_COMP_PADRAO='Quadro de distribuição\nDisjuntor bipolar de 40 A\nProteção DR e DPS\nCabeamento elétrico e aterramento\nInfraestrutura e acessórios de conexão\nInstalação do Wallbox';
 function adicionarItemWallbox(){
   wbItens.push({id:Date.now(),desc:'',qtd:1,valor:0});
   renderListaItensWallbox();
@@ -4106,6 +4109,9 @@ function atualizarPreviewWallbox(){
   }
   set('wbc-valor','R$ '+totalWallbox().toLocaleString('pt-BR',{minimumFractionDigits:2}));
   set('wbc-pagamento-sub',g('wb-pagamento'));
+  const compL=g('wb-comp').split('\n').map(x=>x.trim()).filter(Boolean), compEl=document.getElementById('wbc-comp'), compW=document.getElementById('wbc-comp-wrap');
+  if(compEl)compEl.innerHTML=compL.map(x=>'<div>✓ '+escHtml(x)+'</div>').join('');
+  if(compW)compW.style.display=compL.length?'block':'none';
   const cartao=g('wb-modalidade')==='cartao', wCc=document.getElementById('wb-wrap-cartao'), cardCc=document.getElementById('wbc-cartao');
   if(wCc)wCc.style.display=cartao?'flex':'none';
   const ops=[];
@@ -4127,6 +4133,7 @@ function limparWallbox(){
   ['wb-nome','wb-cidade','wb-veiculo','wb-modelo','wb-potencia','wb-distancia','wb-pagamento','wb-obs'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
   const tipoEl=document.getElementById('wb-tipo'); if(tipoEl) tipoEl.value='Parede';
   const md=document.getElementById('wb-modalidade'); if(md) md.value='avista';
+  const cp=document.getElementById('wb-comp'); if(cp) cp.value=WB_COMP_PADRAO;
   wbItens=[];
   renderListaItensWallbox();
   atualizarPreviewWallbox();
@@ -4148,7 +4155,7 @@ async function gerarPNGWallbox(){
       modelo:g('wb-modelo'), potencia:parseFloat(g('wb-potencia'))||0,
       distancia:parseFloat(g('wb-distancia'))||0, tipo:g('wb-tipo'),
       pagamento:g('wb-pagamento'), obs:g('wb-obs'),
-      modalidade:g('wb-modalidade')||'avista', cartaoOpcoes:[1,2,3,4].map(i=>({n:parseInt(g('wb-cc-n'+i))||0,mostrar:!!document.getElementById('wb-cc-c'+i)?.checked})),
+      componentes:g('wb-comp'), modalidade:g('wb-modalidade')||'avista', cartaoOpcoes:[1,2,3,4].map(i=>({n:parseInt(g('wb-cc-n'+i))||0,mostrar:!!document.getElementById('wb-cc-c'+i)?.checked})),
       itens: wbItens.filter(it=>it.desc),
       valor: totalWallbox(),
       status:'Enviada',
@@ -4284,7 +4291,7 @@ function reabrirOrcamentoWallbox(id){
     s('wb-nome',o.nome); s('wb-cidade',o.cidade); s('wb-veiculo',o.veiculo);
     s('wb-modelo',o.modelo); s('wb-potencia',o.potencia); s('wb-distancia',o.distancia);
     s('wb-tipo',o.tipo); s('wb-pagamento',o.pagamento); s('wb-obs',o.obs);
-    s('wb-modalidade',o.modalidade||'avista');
+    s('wb-modalidade',o.modalidade||'avista'); s('wb-comp',o.componentes!=null?o.componentes:WB_COMP_PADRAO);
     (o.cartaoOpcoes||[]).forEach((c,k)=>{s('wb-cc-n'+(k+1),c.n);const ck=document.getElementById('wb-cc-c'+(k+1));if(ck)ck.checked=!!c.mostrar;});
     wbItens=(o.itens||[]).map(it=>({...it,id:it.id||Date.now()+Math.random()}));
     renderListaItensWallbox();
