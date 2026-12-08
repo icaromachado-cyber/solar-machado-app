@@ -804,6 +804,10 @@ tr:hover td{background:#f8f9fd}
 
     <!-- PIPELINE -->
     <div id="page-pipeline" class="page">
+      <div style="display:flex;gap:0;margin-bottom:6px;border-radius:9px;overflow:hidden;border:1px solid #ddd;width:max-content;max-width:100%">
+        <button id="pipe-tab-vendas" onclick="setPipeTab('vendas')" style="border:none;padding:9px 18px;cursor:pointer;font-size:13px;font-weight:700">💼 Vendas <span id="pipe-cnt-vendas" style="opacity:.7;font-weight:600"></span></button>
+        <button id="pipe-tab-exec" onclick="setPipeTab('exec')" style="border:none;padding:9px 18px;cursor:pointer;font-size:13px;font-weight:700;border-left:1px solid #ddd">🔧 Execução <span id="pipe-cnt-exec" style="opacity:.7;font-weight:600"></span></button>
+      </div>
       <div class="pipeline-wrapper" id="pipe-wrapper">
         <div class="pipeline" id="pipe-container"></div>
       </div>
@@ -818,6 +822,7 @@ tr:hover td{background:#f8f9fd}
         <div class="etab" onclick="setEtapaTab('Visita Técnica')">Visita <span id="ecnt-Visita Técnica" style="background:rgba(0,0,0,.08);border-radius:20px;padding:1px 6px;font-size:11px;margin-left:3px"></span></div>
         <div class="etab" onclick="setEtapaTab('Elaboração')">Elaboração <span id="ecnt-Elaboração" style="background:rgba(0,0,0,.08);border-radius:20px;padding:1px 6px;font-size:11px;margin-left:3px"></span></div>
         <div class="etab" onclick="setEtapaTab('Projeto Enviado')">Enviado <span id="ecnt-Projeto Enviado" style="background:rgba(0,0,0,.08);border-radius:20px;padding:1px 6px;font-size:11px;margin-left:3px"></span></div>
+        <div class="etab" onclick="setEtapaTab('Projeto Aprovado')">Aprovado <span id="ecnt-Projeto Aprovado" style="background:rgba(0,0,0,.08);border-radius:20px;padding:1px 6px;font-size:11px;margin-left:3px"></span></div>
         <div class="etab" onclick="setEtapaTab('Instalação')">Instalação <span id="ecnt-Instalação" style="background:rgba(0,0,0,.08);border-radius:20px;padding:1px 6px;font-size:11px;margin-left:3px"></span></div>
         <div class="etab" onclick="setEtapaTab('Vistoria')">Vistoria <span id="ecnt-Vistoria" style="background:rgba(0,0,0,.08);border-radius:20px;padding:1px 6px;font-size:11px;margin-left:3px"></span></div>
         <div class="etab" onclick="setEtapaTab('Concluído')">Concluído <span id="ecnt-Concluído" style="background:rgba(0,0,0,.08);border-radius:20px;padding:1px 6px;font-size:11px;margin-left:3px"></span></div>
@@ -1414,6 +1419,7 @@ tr:hover td{background:#f8f9fd}
             <button id="tab-ag-hist" onclick="setAgendaTab('historico')" style="background:#f0efe8;color:#888;border:none;padding:8px 15px;cursor:pointer;font-size:13px;font-weight:600;border-left:1px solid #ddd">📁 Histórico</button>
           </div>
           <button onclick="openModalVisita(null,'Reunião')" style="background:#2E3486;border:none;color:#fff;font-weight:700;border-radius:9px;padding:9px 18px;cursor:pointer;font-size:13px">🤝 Nova Reunião</button>
+          <button onclick="openModalVisita(null,'Instalação')" style="background:#D85A30;border:none;color:#fff;font-weight:700;border-radius:9px;padding:9px 18px;cursor:pointer;font-size:13px">🔨 Agendar Instalação</button>
           <button onclick="openModalVisita()" style="background:#FDC300;border:none;color:#1a1200;font-weight:700;border-radius:9px;padding:9px 18px;cursor:pointer;font-size:13px">+ Nova Visita</button>
         </div>
       </div>
@@ -1426,6 +1432,7 @@ tr:hover td{background:#f8f9fd}
           <option value="Técnica">Técnica</option>
           <option value="Comercial">Comercial</option>
           <option value="Reunião">Reunião</option>
+          <option value="Instalação">Instalação</option>
         </select>
         <select id="ag-f-status" onchange="renderAgenda()" style="padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px">
           <option value="">Todos os status</option>
@@ -1506,10 +1513,11 @@ tr:hover td{background:#f8f9fd}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:4px">
           <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--txts)">Tipo de Visita</label>
-          <div style="display:flex;gap:8px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
             <label style="flex:1;cursor:pointer"><input type="radio" name="visita-tipo" value="Técnica" onchange="toggleVisitaTipo()" style="margin-right:5px">🔧 Técnica (cliente)</label>
             <label style="flex:1;cursor:pointer"><input type="radio" name="visita-tipo" value="Comercial" onchange="toggleVisitaTipo()" style="margin-right:5px">💼 Comercial (prospecto)</label>
             <label style="flex:1;cursor:pointer"><input type="radio" name="visita-tipo" value="Reunião" onchange="toggleVisitaTipo()" style="margin-right:5px">🤝 Reunião (equipe)</label>
+            <label style="flex:1;cursor:pointer"><input type="radio" name="visita-tipo" value="Instalação" onchange="toggleVisitaTipo()" style="margin-right:5px">🔨 Instalação (cliente)</label>
           </div>
         </div>
         <!-- Campos técnica -->
@@ -1994,7 +2002,7 @@ let _usuariosCache = [...EQUIPE_SOLAR];
 const RELATORIO_COLUNAS = ['Ícaro','Shélyda','Brenda','Thays','Ítallo'];
 let PROJETOS = []; let CHAMADOS = []; let LEITURAS = [];
 let SOLPLANET = {}; // usinas sincronizadas pelo robô (solplanet_usinas/{apikey})
-const ETAPAS = ["Proposta","Aprovação","Visita Técnica","Elaboração","Projeto Enviado","Instalação","Vistoria","Concluído"];
+const ETAPAS = ["Proposta","Aprovação","Visita Técnica","Elaboração","Projeto Enviado","Projeto Aprovado","Instalação","Vistoria","Concluído"];
 
 function setFbStatus(ok) {
   const el = document.getElementById('fb-status');
@@ -2279,11 +2287,30 @@ function renderCharts() {
   });
 }
 
+const PIPE_VENDAS = ["Proposta","Aprovação"];
+let _pipeTab = 'vendas';
+function setPipeTab(t){ _pipeTab = t; renderPipeline(); }
+function _pipeInstalacao(p){
+  if(typeof VISITAS==='undefined') return '';
+  const v = VISITAS.filter(x=>x.tipo==='Instalação' && String(x.projetoId)===String(p.id) && (x.status==='Agendada'||x.status==='Reagendada')).sort((a,b)=>(a.data||'').localeCompare(b.data||''))[0];
+  if(!v) return '';
+  return `<div class="pcard-obs" style="color:#D85A30;font-weight:600">🔨 Instalação ${(v.data||'').split('-').reverse().join('/')}${v.hora?' às '+v.hora:''}</div>`;
+}
 function renderPipeline() {
   const cont = document.getElementById('pipe-container');
   if(!cont) return;
-  const EM = {};
-  cont.innerHTML = ETAPAS.map(e => {
+  const vendas = _pipeTab === 'vendas';
+  const etapas = ETAPAS.filter(e => PIPE_VENDAS.includes(e) === vendas);
+  const nV = PROJETOS.filter(p=>PIPE_VENDAS.includes(p.etapa)).length;
+  const nE = PROJETOS.filter(p=>!PIPE_VENDAS.includes(p.etapa)).length;
+  const bv=document.getElementById('pipe-tab-vendas'), be=document.getElementById('pipe-tab-exec');
+  if(bv&&be){
+    bv.style.background = vendas?'#2E3486':'#f0efe8'; bv.style.color = vendas?'#fff':'#888';
+    be.style.background = vendas?'#f0efe8':'#2E3486'; be.style.color = vendas?'#888':'#fff';
+    document.getElementById('pipe-cnt-vendas').textContent='('+nV+')';
+    document.getElementById('pipe-cnt-exec').textContent='('+nE+')';
+  }
+  let html = etapas.map(e => {
     const projs = PROJETOS.filter(p=>p.etapa===e);
     return `<div class="pipe-col" ondragover="allowDrop(event)" ondrop="drop(event, '${e}')">
         <div class="pipe-hdr"><span class="pt">${e}</span><span class="pc">${projs.length}</span></div>
@@ -2293,14 +2320,21 @@ function renderPipeline() {
               <div class="pcs"><span>${p.kwp} kWp</span></div>
               <span class="pckwp">R$ ${fmt(p.valor)}</span>
               ${p.obs?`<div class="pcard-obs">📝 ${p.obs.length>60?p.obs.slice(0,60)+'…':p.obs}</div>`:''}
+              ${e==='Instalação'?_pipeInstalacao(p):''}
             </div>`).join('')}
         </div></div>`;
   }).join('');
+  if(vendas){
+    html += `<div class="pipe-col" ondragover="allowDrop(event)" ondrop="drop(event, 'Visita Técnica')" style="background:#e8f8ef;border:2px dashed #1D9E75">
+        <div class="pipe-hdr"><span class="pt" style="color:#1D9E75">✅ Aprovado</span></div>
+        <div class="pipe-body" style="align-items:center;justify-content:center;text-align:center;color:#1D9E75;font-size:13px;font-weight:600">Arraste o cliente aprovado para cá<br><span style="font-weight:400;font-size:12px">ele passa para Execução (Visita Técnica)</span></div></div>`;
+  }
+  cont.innerHTML = html;
 }
 
 let etapaTabAtual='';
-function setEtapaTab(e){etapaTabAtual=e;document.querySelectorAll('.etab').forEach(el=>el.classList.remove('on'));const all=['','Proposta','Aprovação','Visita Técnica','Elaboração','Projeto Enviado','Instalação','Vistoria','Concluído'];document.querySelectorAll('.etab')[all.indexOf(e)]?.classList.add('on');renderProjetos();}
-function atualizarContadoresAbas(){['','Proposta','Aprovação','Visita Técnica','Elaboração','Projeto Enviado','Instalação','Vistoria','Concluído'].forEach(e=>{const el=document.getElementById('ecnt-'+(e||'all'));if(el)el.textContent=e?PROJETOS.filter(p=>p.etapa===e).length:PROJETOS.length;});}
+function setEtapaTab(e){etapaTabAtual=e;document.querySelectorAll('.etab').forEach(el=>el.classList.remove('on'));const all=['','Proposta','Aprovação','Visita Técnica','Elaboração','Projeto Enviado','Projeto Aprovado','Instalação','Vistoria','Concluído'];document.querySelectorAll('.etab')[all.indexOf(e)]?.classList.add('on');renderProjetos();}
+function atualizarContadoresAbas(){['','Proposta','Aprovação','Visita Técnica','Elaboração','Projeto Enviado','Projeto Aprovado','Instalação','Vistoria','Concluído'].forEach(e=>{const el=document.getElementById('ecnt-'+(e||'all'));if(el)el.textContent=e?PROJETOS.filter(p=>p.etapa===e).length:PROJETOS.length;});}
 function renderProjetos(){
   atualizarContadoresAbas();
   const q=(document.getElementById('f-proj')?.value||'').toLowerCase();
@@ -4630,7 +4664,7 @@ function verificarVisitasAmanha(){
   document.getElementById('notif-v-sub').textContent = partes.join(' · ');
   lista.innerHTML = todas.map(v => {
     const eq = EQUIPE_SOLAR.find(e => e.nome === v.responsavel);
-    const TIPO_COR = {'Técnica':'#1D9E75','Comercial':'#f59e0b','Reunião':'#2E3486'};
+    const TIPO_COR = {'Técnica':'#1D9E75','Comercial':'#f59e0b','Reunião':'#2E3486','Instalação':'#D85A30'};
     const cor = TIPO_COR[v.tipo] || '#2E3486';
     const quando = v.data === hoje ? '<span style="background:#fff3cd;color:#856404;padding:1px 7px;border-radius:4px;font-size:10px;font-weight:700">HOJE</span>' : '<span style="background:#e8f8ef;color:#1D9E75;padding:1px 7px;border-radius:4px;font-size:10px;font-weight:700">AMANHÃ</span>';
     return `<div style="background:#f7f6f1;border-radius:10px;padding:12px 14px;border-left:4px solid ${cor};cursor:pointer" onclick="fecharNotifVisitas();go('agenda')">
@@ -5920,8 +5954,8 @@ function renderAgenda() {
 
   const STATUS_COR = { Agendada:'#2E3486', Realizada:'#1D9E75', Cancelada:'#D85A30', Reagendada:'#f59e0b' };
   const STATUS_BG  = { Agendada:'#eef0ff', Realizada:'#e8f8ef', Cancelada:'#fdecea', Reagendada:'#fff8e0' };
-  const TIPO_COR   = { 'Técnica':'#1D9E75', 'Comercial':'#f59e0b', 'Reunião':'#2E3486' };
-  const TIPO_BG    = { 'Técnica':'#e8f8ef', 'Comercial':'#fff8e0', 'Reunião':'#eef0ff' };
+  const TIPO_COR   = { 'Técnica':'#1D9E75', 'Comercial':'#f59e0b', 'Reunião':'#2E3486', 'Instalação':'#D85A30' };
+  const TIPO_BG    = { 'Técnica':'#e8f8ef', 'Comercial':'#fff8e0', 'Reunião':'#eef0ff', 'Instalação':'#fdecea' };
 
   listaEl.innerHTML = lista.map(v => {
     const eq = EQUIPE_SOLAR.find(e => e.nome === v.responsavel);
@@ -5941,7 +5975,7 @@ function renderAgenda() {
           <span style="background:${TIPO_BG[v.tipo]||'#f0f0f0'};color:${TIPO_COR[v.tipo]||'#888'};padding:2px 8px;border-radius:5px;font-size:10px;font-weight:700">${v.tipo||'—'}</span>
           <span style="background:${STATUS_BG[v.status]||'#f0f0f0'};color:${STATUS_COR[v.status]||'#888'};padding:2px 8px;border-radius:5px;font-size:10px;font-weight:600">${v.status||'—'}</span>
         </div>
-        <div style="font-size:14px;font-weight:700;margin-bottom:3px">${v.tipo==='Reunião'?'🤝 ':''}${escHtml(v.clienteNome||v.projetoNome||'—')}</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">${v.tipo==='Reunião'?'🤝 ':v.tipo==='Instalação'?'🔨 ':''}${escHtml(v.clienteNome||v.projetoNome||'—')}</div>
         ${v.clienteEnd||v.projetoEnd ? `<div style="font-size:12px;color:var(--txts)">📍 ${v.clienteEnd||v.projetoEnd}</div>` : ''}
         ${v.tipo==='Reunião'
           ? `<div style="font-size:12px;color:var(--txts);margin-top:2px">👥 ${partsDe(v).map(escHtml).join(', ')||'—'}</div>`
@@ -5986,7 +6020,7 @@ function openModalVisita(id, tipoInicial) {
   _editVisitaId = id || null;
   const v = id ? VISITAS.find(x => x.id === id) : null;
   const ehReuniao = (v?.tipo || tipoInicial) === 'Reunião';
-  document.getElementById('visita-titulo').textContent = (v ? 'Editar ' : 'Nova ') + (ehReuniao ? 'Reunião' : 'Visita');
+  document.getElementById('visita-titulo').textContent = (v ? 'Editar ' : 'Nova ') + (ehReuniao ? 'Reunião' : ((v?.tipo || tipoInicial) === 'Instalação' ? 'Instalação' : 'Visita'));
   document.getElementById('btn-excluir-visita').style.display = v ? 'block' : 'none';
 
   // Preenche select responsável
@@ -6020,12 +6054,12 @@ function openModalVisita(id, tipoInicial) {
 
 function toggleVisitaTipo() {
   const tipo = document.querySelector('input[name="visita-tipo"]:checked')?.value || 'Técnica';
-  document.getElementById('vf-tecnica').style.display  = tipo === 'Técnica'  ? 'flex' : 'none';
+  document.getElementById('vf-tecnica').style.display  = (tipo === 'Técnica' || tipo === 'Instalação') ? 'flex' : 'none';
   document.getElementById('vf-comercial').style.display = tipo === 'Comercial' ? 'flex' : 'none';
   document.getElementById('vf-reuniao').style.display  = tipo === 'Reunião'  ? 'flex' : 'none';
   document.getElementById('v-resp-wrap').style.display = tipo === 'Reunião'  ? 'none' : 'flex';
   const t = document.getElementById('visita-titulo');
-  if (t) t.textContent = (_editVisitaId ? 'Editar ' : 'Nova ') + (tipo === 'Reunião' ? 'Reunião' : 'Visita');
+  if (t) t.textContent = (_editVisitaId ? 'Editar ' : 'Nova ') + (tipo === 'Reunião' ? 'Reunião' : tipo === 'Instalação' ? 'Instalação' : 'Visita');
 }
 // Participantes da reunião (um ou mais). Reuniões antigas/visitas têm só "responsavel".
 function partsDe(v){ return (v&&Array.isArray(v.participantes)&&v.participantes.length)?v.participantes:(v&&v.responsavel?[v.responsavel]:[]); }
@@ -6062,7 +6096,7 @@ async function saveVisita() {
     obj.participantes = partes;
     obj.local         = document.getElementById('v-local').value.trim();
     if (!_editVisitaId) { if (typeof usuarioAtual !== 'undefined' && usuarioAtual) { obj.criadoPorEmail = usuarioAtual.email || ''; obj.criadoPorNome = document.getElementById('usr-nome')?.textContent || usuarioAtual.email || ''; } }
-  } else if (tipo === 'Técnica') {
+  } else if (tipo === 'Técnica' || tipo === 'Instalação') {
     const projId = document.getElementById('v-projeto').value;
     if (!projId) { toast('Selecione o projeto.', 'er'); return; }
     const proj = PROJETOS.find(p => String(p.id) === String(projId));
@@ -6083,7 +6117,7 @@ async function saveVisita() {
       toast('✅ Visita atualizada!', 'ok');
     } else {
       await db.collection('visitas').add(obj);
-      toast('✅ Visita agendada!', 'ok');
+      toast(tipo === 'Instalação' ? '✅ Instalação agendada!' : '✅ Visita agendada!', 'ok');
     }
     closeMo('mo-visita');
   } catch(e) { toast('Erro: ' + e.message, 'er'); }
