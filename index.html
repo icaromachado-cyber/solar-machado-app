@@ -1525,6 +1525,12 @@ tr:hover td{background:#f8f9fd}
           <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--txts)">Projeto / Cliente</label>
           <select id="v-projeto" style="padding:8px 10px;border:1px solid var(--cz2);border-radius:8px;font-size:13px"></select>
         </div>
+        <!-- Campo instalador (instalação) -->
+        <div id="vf-instalador" style="grid-column:1/-1;display:none;flex-direction:column;gap:4px">
+          <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--txts)">Instalador / equipe de instalação *</label>
+          <input id="v-instalador" list="v-instalador-lista" type="text" placeholder="Nome do instalador ou da equipe" style="padding:8px 10px;border:1px solid var(--cz2);border-radius:8px;font-size:13px">
+          <datalist id="v-instalador-lista"></datalist>
+        </div>
         <!-- Campos reunião -->
         <div id="vf-reuniao" style="grid-column:1/-1;display:none;flex-direction:column;gap:10px">
           <div style="display:flex;flex-direction:column;gap:4px">
@@ -2294,7 +2300,7 @@ function _pipeInstalacao(p){
   if(typeof VISITAS==='undefined') return '';
   const v = VISITAS.filter(x=>x.tipo==='Instalação' && String(x.projetoId)===String(p.id) && (x.status==='Agendada'||x.status==='Reagendada')).sort((a,b)=>(a.data||'').localeCompare(b.data||''))[0];
   if(!v) return '';
-  return `<div class="pcard-obs" style="color:#D85A30;font-weight:600">🔨 Instalação ${(v.data||'').split('-').reverse().join('/')}${v.hora?' às '+v.hora:''}</div>`;
+  return `<div class="pcard-obs" style="color:#D85A30;font-weight:600">🔨 Instalação ${(v.data||'').split('-').reverse().join('/')}${v.hora?' às '+v.hora:''}${v.responsavel?'<br>👷 Instalador: '+escHtml(v.responsavel):''}</div>`;
 }
 function renderPipeline() {
   const cont = document.getElementById('pipe-container');
@@ -5980,7 +5986,9 @@ function renderAgenda() {
         ${v.tipo==='Reunião'
           ? `<div style="font-size:12px;color:var(--txts);margin-top:2px">👥 ${partsDe(v).map(escHtml).join(', ')||'—'}</div>`
             +(v.local?`<div style="font-size:12px;margin-top:2px">${/^https?:\/\//i.test(v.local)?`🔗 <a href="${escHtml(v.local)}" target="_blank" rel="noopener" style="color:var(--az);font-weight:600">Entrar na reunião</a>`:`📍 ${escHtml(v.local)}`}</div>`:'')
-          : `<div style="font-size:12px;color:var(--txts);margin-top:2px">👤 ${v.responsavel||'—'} ${eq?eq.emoji:''}</div>`}
+          : v.tipo==='Instalação'
+            ? `<div style="font-size:12px;color:var(--txts);margin-top:2px">👷 Instalador: <strong>${escHtml(v.responsavel||'—')}</strong></div>`
+            : `<div style="font-size:12px;color:var(--txts);margin-top:2px">👤 ${v.responsavel||'—'} ${eq?eq.emoji:''}</div>`}
         ${v.obs ? `<div style="font-size:11.5px;color:#888;margin-top:4px;font-style:italic">${v.obs}</div>` : ''}
         ${relatoHtml}${proximoHtml}
         ${wppBtn ? `<div style="margin-top:8px">${wppBtn}</div>` : ''}
@@ -6035,6 +6043,9 @@ function openModalVisita(id, tipoInicial) {
   const tipo = v?.tipo || tipoInicial || 'Técnica';
   document.querySelectorAll('input[name="visita-tipo"]').forEach(r => { r.checked = r.value === tipo; });
 
+  document.getElementById('v-instalador').value = (v?.tipo === 'Instalação') ? (v.instalador || v.responsavel || '') : '';
+  const dl = document.getElementById('v-instalador-lista');
+  if (dl) dl.innerHTML = [...new Set(VISITAS.filter(x => x.tipo === 'Instalação').map(x => x.instalador || x.responsavel).filter(Boolean))].map(n => '<option value="' + escHtml(n) + '">').join('');
   document.getElementById('v-data').value   = v?.data       || hojeLocal();
   document.getElementById('v-hora').value   = v?.hora       || '09:00';
   document.getElementById('v-status').value = v?.status     || 'Agendada';
@@ -6057,7 +6068,8 @@ function toggleVisitaTipo() {
   document.getElementById('vf-tecnica').style.display  = (tipo === 'Técnica' || tipo === 'Instalação') ? 'flex' : 'none';
   document.getElementById('vf-comercial').style.display = tipo === 'Comercial' ? 'flex' : 'none';
   document.getElementById('vf-reuniao').style.display  = tipo === 'Reunião'  ? 'flex' : 'none';
-  document.getElementById('v-resp-wrap').style.display = tipo === 'Reunião'  ? 'none' : 'flex';
+  document.getElementById('v-resp-wrap').style.display = (tipo === 'Reunião' || tipo === 'Instalação') ? 'none' : 'flex';
+  const vfi = document.getElementById('vf-instalador'); if (vfi) vfi.style.display = tipo === 'Instalação' ? 'flex' : 'none';
   const t = document.getElementById('visita-titulo');
   if (t) t.textContent = (_editVisitaId ? 'Editar ' : 'Nova ') + (tipo === 'Reunião' ? 'Reunião' : tipo === 'Instalação' ? 'Instalação' : 'Visita');
 }
@@ -6079,12 +6091,12 @@ async function saveVisita() {
   const tipo   = document.querySelector('input[name="visita-tipo"]:checked')?.value;
   const data   = document.getElementById('v-data').value;
   const hora   = document.getElementById('v-hora').value;
-  const resp   = document.getElementById('v-resp').value;
+  const resp   = tipo === 'Instalação' ? (document.getElementById('v-instalador').value.trim()) : document.getElementById('v-resp').value;
   const status = document.getElementById('v-status').value;
   const obs    = document.getElementById('v-obs').value.trim();
 
   const partes = tipo === 'Reunião' ? participantesMarcados() : [];
-  if (!tipo || !data || (tipo !== 'Reunião' && !resp)) { toast('Preencha tipo, data e responsável.', 'er'); return; }
+  if (!tipo || !data || (tipo !== 'Reunião' && !resp)) { toast(tipo === 'Instalação' ? 'Preencha data e instalador.' : 'Preencha tipo, data e responsável.', 'er'); return; }
 
   let obj = { tipo, data, hora, responsavel: tipo === 'Reunião' ? (partes[0] || '') : resp, status, obs, criadoEm: firebase.firestore.FieldValue.serverTimestamp() };
 
@@ -6103,6 +6115,7 @@ async function saveVisita() {
     obj.projetoId   = projId;
     obj.projetoNome = proj?.cliente || '';
     obj.projetoEnd  = proj?.end || '';
+    if (tipo === 'Instalação') obj.instalador = resp;
   } else {
     const nome = document.getElementById('v-nome').value.trim();
     if (!nome) { toast('Informe o nome do prospecto.', 'er'); return; }
