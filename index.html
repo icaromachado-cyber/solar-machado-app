@@ -862,7 +862,8 @@ tr:hover td{background:#f8f9fd}
       <style>
         .mon-row{display:grid;grid-template-columns:minmax(210px,2fr) minmax(230px,2.2fr) repeat(3,minmax(88px,.9fr));gap:12px;align-items:center;padding:12px 16px 8px}
         .mon-it{border-bottom:1px solid var(--cz)}.mon-it:last-child{border-bottom:0}.mon-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 16px 12px}.mon-hist{padding:4px 16px 16px;max-width:780px}.mon-hist .gs{font-size:11.5px;color:var(--txts)}.mon-head{border-bottom:1px solid var(--cz);padding-bottom:12px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--txts);background:#f8f9fd;border-radius:14px 14px 0 0}
-        .mon-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+        .mon-sec{margin-top:18px;font-size:13px;font-weight:600;color:var(--az);cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:6px}.mon-sec:hover{text-decoration:underline}.mon-sec+.mon-g,.mon-sec+.card{margin-top:8px}
+ .mon-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
         .mon-n{font-size:13.5px;font-weight:600;color:var(--txt)}.mon-s{font-size:11.5px;color:var(--txts);margin-top:2px}
         .mon-tag{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:10px;margin-right:6px}
         .mon-btn{font-size:12px;padding:5px 11px;border-radius:8px;border:1px solid var(--cz2);background:#fff;color:var(--az);cursor:pointer;font-weight:600}.mon-btn:hover{background:var(--azs)}
@@ -893,8 +894,10 @@ tr:hover td{background:#f8f9fd}
       </div>
       <div class="kpi-grid" id="mon-kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div>
       <div id="mon-alertas" style="margin-top:18px"></div>
-      <div class="mon-g" id="mon-graficos"></div>
-      <div class="card" style="padding:0;margin-top:18px;overflow:hidden">
+    <div class="mon-sec" onclick="monRecolher('graficos')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();monRecolher('graficos');}"><span id="mon-chev-graficos">▾</span> Gráficos</div>
+    <div class="mon-g" id="mon-graficos"></div>
+    <div class="mon-sec" onclick="monRecolher('lista')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();monRecolher('lista');}"><span id="mon-chev-lista">▾</span> Usinas</div>
+    <div class="card" id="mon-lista-card" style="padding:0;margin-top:8px;overflow:hidden">
         <div class="mon-row mon-head"><div>Usina</div><div>Cliente</div><div>Hoje</div><div>Este mês</div><div>Última leitura</div></div>
         <div id="mon-lista"></div>
       </div>
@@ -2652,7 +2655,8 @@ function renderMonUsinas(){
   document.getElementById('mon-kpis').innerHTML=kp('kpi-ib','Usinas',us.length)+kp('kpi-ig','Funcionando',nOk)+kp(nProb?'kpi-ir':'kpi-ig','Precisam de atenção',nProb)
     +kp('kpi-iy','Sem cliente vinculado',nSem,nSug?nSug+' com sugestão':'')+kp('kpi-ib','Geração hoje',hoje.toLocaleString('pt-BR',{maximumFractionDigits:0})+' kWh');
   const nAlta=Object.values(cr.sug).filter(x=>x.s>=.85).length, bt=document.getElementById('mon-todas'); bt.style.display=nAlta?'':'none'; bt.textContent='Vincular as '+nAlta+' de confiança alta';
-  monAlertas(us,cr,info); _monGraficos(us,cr);
+  ['graficos','lista'].forEach(k=>{const c=document.getElementById('mon-chev-'+k); if(c)c.textContent=MON_REC[k]?'▸':'▾';}); const lcard=document.getElementById('mon-lista-card'); if(lcard)lcard.style.display=MON_REC.lista?'none':'';
+ monAlertas(us,cr,info); _monGraficos(us,cr);
   if(!todas.length){lista.innerHTML='<div style="padding:28px;text-align:center;color:var(--txts);font-size:13px">Nenhuma usina sincronizada ainda. O robô do Solplanet grava os dados todo dia às 06:00.</div>';return;}
   const q=_monTokens(document.getElementById('mon-busca').value);
   const opts='<option value="">Escolher cliente…</option>'+cr.livres.slice().sort((a,b)=>(a.cliente||'').localeCompare(b.cliente||'')).map(p=>'<option value="'+p.id+'">'+escHtml(p.cliente||'#'+p.id)+(p.uc?' · UC '+escHtml(p.uc):'')+'</option>').join('');
@@ -2682,7 +2686,7 @@ function renderMonUsinas(){
 }
 function _monGraficos(us,cr){
   const el=document.getElementById('mon-graficos'); if(!el)return;
-  el.style.display=us.length?'':'none'; if(!us.length)return;
+  el.style.display=(us.length&&!MON_REC.graficos)?'':'none'; if(!us.length)return;
   const nf=(v,d=0)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d}), AZ='#2E3486';
   const card=(t,sub,body)=>'<div class="mon-gc"><h3>'+t+'</h3><div class="gs">'+sub+'</div>'+body+'</div>';
   const nome=u=>cr.ligadas[u.apikey]?.cliente||u.nome||u.apikey;
@@ -2752,16 +2756,19 @@ function _monMotivos(u,i){
   return m;
 }
 function _monChamadosAbertos(pid){return CHAMADOS.filter(c=>c.projetoId===pid&&c.status!=='Resolvido');}
+let MON_REC=(()=>{try{return JSON.parse(localStorage.getItem('monRecolhido'))||{};}catch(e){return {};}})();
+function monRecolher(k){MON_REC[k]=!MON_REC[k];try{localStorage.setItem('monRecolhido',JSON.stringify(MON_REC));}catch(e){}renderMonUsinas();}
 function monAlertas(us,cr,info){
   const el=document.getElementById('mon-alertas'); if(!el)return;
   const l=us.filter(u=>info[u.apikey].prob).sort((a,b)=>info[a.apikey].ordem-info[b.apikey].ordem);
   if(!l.length){el.innerHTML='<div class="mon-gc" style="border-color:#bfe6d6;background:#f3fbf7"><h3 style="color:#157a5a">✓ Nenhum alerta agora</h3><div class="gs" style="margin:2px 0 0">Todas as usinas estão comunicando e gerando dentro do esperado.</div></div>';return;}
-  el.innerHTML='<div class="mon-gc" style="border-color:#f3c9bb"><h3 style="color:#b8431f">⚠ '+l.length+' '+(l.length>1?'usinas precisam':'usina precisa')+' de atenção</h3><div class="gs">Ordenadas pela gravidade · "Abrir chamado" já vem preenchido</div><div style="max-height:300px;overflow:auto">'
-   +l.map(u=>{const i=info[u.apikey], p=i.p, k=escHtml(u.apikey), ab=p?_monChamadosAbertos(p.id).length:0;
+  const rec=!!MON_REC.alertas;
+ el.innerHTML='<div class="mon-gc" style="border-color:#f3c9bb"><h3 style="color:#b8431f;cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px" onclick="monRecolher(\'alertas\')" role="button" tabindex="0" title="'+(rec?'Mostrar':'Recolher')+'" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();monRecolher(\'alertas\');}"><span>'+(rec?'▸':'▾')+'</span>⚠ '+l.length+' '+(l.length>1?'usinas precisam':'usina precisa')+' de atenção</h3>'+(rec?'':'<div class="gs">Ordenadas pela gravidade · "Abrir chamado" já vem preenchido</div><div style="max-height:300px;overflow:auto">')
+   +(rec?[]:l).map(u=>{const i=info[u.apikey], p=i.p, k=escHtml(u.apikey), ab=p?_monChamadosAbertos(p.id).length:0;
      return '<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--cz);flex-wrap:wrap"><div style="flex:1;min-width:200px"><div class="mon-n">'+escHtml(p?.cliente||u.nome||u.apikey)+'</div><div class="mon-s" style="color:#b8431f">'+escHtml(_monMotivos(u,i).join(' · '))+'</div></div>'
       +(ab?'<span class="mon-tag" style="background:#fdf1d6;color:#9a6b00;margin:0">'+ab+' chamado'+(ab>1?'s':'')+' aberto'+(ab>1?'s':'')+'</span>':'')
       +(p?'<button class="mon-btn p" onclick="monChamado(\''+k+'\')">Abrir chamado</button>':'<span class="mon-s">vincule a um cliente para abrir chamado</span>')
-      +'<button class="mon-btn" onclick="monHist(\''+k+'\',true)">Histórico</button></div>';}).join('')+'</div></div>';
+      +'<button class="mon-btn" onclick="monHist(\''+k+'\',true)">Histórico</button></div>';}).join('')+(rec?'</div>':'</div></div>');
 }
 function monChamado(apikey){
   const u=SOLPLANET[apikey], cr=_monCruzar(), p=cr.ligadas[apikey]; if(!u||!p)return;
