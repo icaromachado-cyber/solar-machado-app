@@ -114,6 +114,7 @@ const storage = firebase.storage();
   }catch(e){ console.warn('Auditoria desativada:',e.message); }
 })();
 </script>
+<script>try{if(localStorage.getItem("tema")==="escuro")document.documentElement.classList.add("escuro")}catch(e){}</script>
 <style>
 :root{
   --az:#2E3486;--az2:#1b1f5c;--az3:#4a52c8;--azs:#eceefb;
@@ -345,6 +346,253 @@ tr:hover td{background:#faf9f5}
 .ch-drag-handle:active{cursor:grabbing}
 .ch-board{align-items:stretch!important}
 
+
+/* ══ MODO ESCURO (html.escuro) — não afeta o material do cliente (#prop-card, #wb-card) nem o login ══ */
+html.escuro{color-scheme:dark;
+  --bg:#0e1124;--br:#181c38;--txt:#e6e8f5;--txts:#a2a8c8;--cz:#262b50;--cz2:#323964;--cz3:#8b92b8;--ln:#262b50;
+  --azs:#222a5e;--az:#8e97ff;--az2:#aab1ff;--az3:#6e78f0;--noite:#0a0c1e;--ok2:#10372b;--er2:#3a1d17;--warn2:#3a2f12;
+  --ok:#3ecf9f;--er:#ff7a5c;--warn:#e2a64a}
+html.escuro .sb{background:#0a0c22}
+html.escuro .topbar{background:rgba(18,22,47,.92);border-bottom-color:#262b50}
+html.escuro .btn-p,html.escuro .pipe-hdr .pc,html.escuro .etab.on,html.escuro .toast{background:#4a52c8;color:#fff;border-color:#4a52c8}
+html.escuro .btn-d{border-color:#6b3326}
+html.escuro .btn-ok{color:#4fd6a6;border-color:#1d5a45}
+html.escuro .btn-ok:hover{background:#17503d}
+html.escuro .card,html.escuro .card-sm,html.escuro .kpi,html.escuro .tw,html.escuro .pcard,html.escuro .ch-card,html.escuro .det-panel,html.escuro .det-hdr{border-color:#262b50}
+html.escuro .iy{background:#3a3112;color:#e2b84a}
+html.escuro thead tr{background:#20254a;border-bottom-color:#262b50}
+html.escuro td{border-bottom-color:#232850}
+html.escuro tr:hover td{background:#1e2346}
+html.escuro .pipe-col{background:#141832;border-color:#262b50}
+html.escuro .pipe-hdr{background:rgba(255,255,255,.03);border-bottom-color:#262b50}
+html.escuro .pcard-obs{background:#20254a;border-color:#2c3260}
+html.escuro .ch-card{background:var(--br)}
+html.escuro .hist-item{background:#20254a;border-color:#262b50}
+html.escuro .det-row{border-bottom-color:#232850}
+html.escuro .det-sec-ttl{border-bottom-color:#262b50}
+html.escuro .mftr{border-top-color:#262b50}
+html.escuro .tabs,html.escuro .etab{background:#20254a}
+html.escuro .etab{border-color:#2c3260}
+html.escuro .wpp-link{background:#12372b;color:#4fd6a6}
+html.escuro input,html.escuro select,html.escuro textarea{background:#20254a;color:var(--txt);border-color:#343b6a}
+html.escuro input::placeholder,html.escuro textarea::placeholder{color:#7d84a8}
+html.escuro option{background:#20254a;color:var(--txt)}
+html.escuro input[type=date],html.escuro input[type=time]{color-scheme:dark}
+html.escuro .mbox{background:var(--br);color:var(--txt)}
+html.escuro .mhdr{color:var(--txt);border-color:#262b50}
+html.escuro a{color:#9aa3ff}
+html.escuro .leaflet-container{background:#1a1e3a}
+html.escuro canvas{filter:none}
+html.escuro [style*="background:#fff;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#fff" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #fff;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #fff" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#ffffff;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#ffffff" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #ffffff;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #ffffff" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){background:var(--br)!important}
+html.escuro [style*="background:#f7f6f1;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#f7f6f1" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #f7f6f1;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #f7f6f1" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#faf9f5;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#faf9f5" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #faf9f5;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #faf9f5" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#f0efe8;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#f0efe8" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #f0efe8;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #f0efe8" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#edece5;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#edece5" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #edece5;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #edece5" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#e8e7e0;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#e8e7e0" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #e8e7e0;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #e8e7e0" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#fbfaf7;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#fbfaf7" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #fbfaf7;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #fbfaf7" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#f9f9f7;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#f9f9f7" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #f9f9f7;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #f9f9f7" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#f8f9fd;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#f8f9fd" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #f8f9fd;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #f8f9fd" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){background:#20254a!important}
+html.escuro [style*="background:#eef0ff;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#eef0ff" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #eef0ff;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #eef0ff" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#eef0fb;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#eef0fb" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #eef0fb;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #eef0fb" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#f0f4ff;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#f0f4ff" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #f0f4ff;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #f0f4ff" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#eceefb;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#eceefb" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #eceefb;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #eceefb" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){background:#232a5c!important}
+html.escuro [style*="background:#e8f8ef;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#e8f8ef" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #e8f8ef;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #e8f8ef" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#f0faf5;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#f0faf5" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #f0faf5;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #f0faf5" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#f3faf6;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#f3faf6" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #f3faf6;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #f3faf6" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#f3fbf7;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#f3fbf7" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #f3fbf7;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #f3fbf7" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){background:#12372b!important}
+html.escuro [style*="background:#fff8e0;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#fff8e0" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #fff8e0;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #fff8e0" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#fdf1d6;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#fdf1d6" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #fdf1d6;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #fdf1d6" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#fff3cd;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#fff3cd" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #fff3cd;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #fff3cd" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){background:#3a3112!important}
+html.escuro [style*="background:#fdf0ec;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#fdf0ec" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #fdf0ec;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #fdf0ec" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background:#fdecea;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background:#fdecea" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="background: #fdecea;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="background: #fdecea" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){background:#3d1f19!important}
+html.escuro [style*="color:#888;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#888" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #888;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #888" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#999;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#999" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #999;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #999" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#aaa;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#aaa" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #aaa;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #aaa" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#bbb;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#bbb" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #bbb;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #bbb" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){color:#8e94b8!important}
+html.escuro [style*="color:#555;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#555" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #555;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #555" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#5a5b6e;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#5a5b6e" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #5a5b6e;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #5a5b6e" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#666;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#666" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #666;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #666" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#444;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#444" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #444;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #444" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){color:#b4b9d6!important}
+html.escuro [style*="color:#333;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#333" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #333;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #333" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#1a1200;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#1a1200" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #1a1200;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #1a1200" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#242424;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#242424" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #242424;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #242424" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#000;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#000" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #000;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #000" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#12142b;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#12142b" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #12142b;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #12142b" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){color:#e6e8f5!important}
+html.escuro [style*="color:#2e3486;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#2e3486" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #2e3486;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #2e3486" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){color:#9aa3ff!important}
+html.escuro [style*="color:#8a6d00;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#8a6d00" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #8a6d00;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #8a6d00" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#9a6b00;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#9a6b00" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #9a6b00;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #9a6b00" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#854f0b;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#854f0b" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #854f0b;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #854f0b" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#633806;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#633806" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #633806;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #633806" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#6b5a1f;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#6b5a1f" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #6b5a1f;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #6b5a1f" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){color:#e2b84a!important}
+html.escuro [style*="color:#157a5a;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#157a5a" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #157a5a;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #157a5a" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#1a8045;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#1a8045" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #1a8045;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #1a8045" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#085041;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#085041" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #085041;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #085041" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color:#0f6e56;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#0f6e56" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #0f6e56;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #0f6e56" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){color:#4fd6a6!important}
+html.escuro [style*="color:#b8431f;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color:#b8431f" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style*="color: #b8431f;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),
+html.escuro [style$="color: #b8431f" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){color:#ff8a6a!important}
+html.escuro [style*="solid #e4e3dc" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){border-color:#343b6a!important}
+html.escuro [style*="solid #ddd" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){border-color:#343b6a!important}
+html.escuro [style*="solid #f0efe8" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){border-color:#343b6a!important}
+html.escuro [style*="solid #d7d3c4" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){border-color:#343b6a!important}
+html.escuro [style*="solid #b2e0c4" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){border-color:#343b6a!important}
+html.escuro [style*="solid #f5b8a0" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){border-color:#343b6a!important}
+html.escuro [style*="solid #c5d0f5" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){border-color:#343b6a!important}
+html.escuro [style*="solid #fac775" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){border-color:#343b6a!important}
+html.escuro [style*="solid #b5d4f4" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){border-color:#343b6a!important}
+html.escuro [style*="solid #f0dfa0" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){border-color:#343b6a!important}
+html.escuro [style*="solid #bfe6d6" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){border-color:#343b6a!important}
+
+/* extras: pastéis do painel "Projetos Parados" e estilos aplicados por JS (o navegador grava rgb(...)) */
+html.escuro [style*="background:#fff1e6" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){background:#3d2a14!important}
+html.escuro [style*="background: rgb(240, 239, 232)" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),html.escuro [style*="background: rgb(247, 246, 241)" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),html.escuro [style*="background: rgb(237, 236, 229)" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){background:#20254a!important}
+html.escuro [style*="background: rgb(255, 255, 255)" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){background:var(--br)!important}
+html.escuro [style*="color: rgb(136, 136, 136)" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){color:#8e94b8!important}
+html.escuro #dash-mon .kv{font-size:clamp(18px,2vw,26px)}
+/* botão do tema */
+#dash-mon .kv{font-size:clamp(18px,2vw,26px)}
+#btn-tema{width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.7);border-radius:6px;padding:6px;cursor:pointer;font-size:11px;margin-bottom:6px}
+#btn-tema:hover{background:rgba(255,255,255,.14)}
 </style>
 
 <style id="sm-redesign">
@@ -784,7 +1032,7 @@ tr:hover td{background:#f8f9fd}
       </div>
       <button onclick="fazerLogout()" style="background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:12px;flex-shrink:0">↩ Sair</button>
     </div>
-    <div style="margin-top:8px"><button id="btn-auditoria" onclick="abrirAuditoria()" style="width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;display:none;margin-bottom:6px">🕘 Auditoria</button><button id="btn-usuarios" onclick="abrirUsuarios()" style="width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;display:none">👥 Usuários</button></div>
+    <div style="margin-top:8px"><button id="btn-tema" onclick="alternarTema()">🌙 Tela escura</button><button id="btn-auditoria" onclick="abrirAuditoria()" style="width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;display:none;margin-bottom:6px">🕘 Auditoria</button><button id="btn-usuarios" onclick="abrirUsuarios()" style="width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;display:none">👥 Usuários</button></div>
     <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);text-align:center;font-size:9px;color:rgba(255,255,255,.25)">Desenvolvido por Ícaro Machado</div>
   </div>
 </aside>
@@ -813,6 +1061,11 @@ tr:hover td{background:#f8f9fd}
       <div class="card" style="margin-bottom:22px">
         <div class="ph" style="margin-bottom:12px"><h2>Precisa de Atenção</h2></div>
         <div id="dash-pendencias" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px"></div>
+      </div>
+
+      <div class="card" id="dash-mon-card" style="margin-bottom:22px;display:none">
+        <div class="ph" style="margin-bottom:12px"><h2>☀️ Monitoramento das usinas</h2><button class="btn btn-g" onclick="go('monitoramento')">Ver tudo →</button></div>
+        <div id="dash-mon"></div>
       </div>
 
       <div class="charts-row">
@@ -2344,6 +2597,7 @@ function renderDash() {
   renderCharts();
   renderDashChamadosEquipe(window._nomeUsuarioLogado);
   renderDashLeiturasSemana();
+  renderDashMonitor();
 }
 
 function renderPendencias(){
@@ -2442,6 +2696,49 @@ function _pipeInstalacao(p){
   const v = VISITAS.filter(x=>x.tipo==='Instalação' && String(x.projetoId)===String(p.id) && (x.status==='Agendada'||x.status==='Reagendada')).sort((a,b)=>(a.data||'').localeCompare(b.data||''))[0];
   if(!v) return '';
   return `<div class="pcard-obs" style="color:#D85A30;font-weight:600">🔨 Instalação ${(v.data||'').split('-').reverse().join('/')}${v.hora?' às '+v.hora:''}${v.responsavel?'<br>👷 Instalador: '+escHtml(v.responsavel):''}</div>`;
+}
+
+
+// Tela escura (lembrada neste aparelho)
+function alternarTema(){
+  const on=document.documentElement.classList.toggle('escuro');
+  try{localStorage.setItem('tema',on?'escuro':'claro');}catch(e){}
+  _rotuloTema();
+  try{ if(document.getElementById('page-dash')?.classList.contains('on')) renderDash(); }catch(e){}
+}
+function _rotuloTema(){ const b=document.getElementById('btn-tema'); if(b) b.textContent=document.documentElement.classList.contains('escuro')?'☀️ Tela clara':'🌙 Tela escura'; }
+window.addEventListener('load',_rotuloTema);
+
+// Resumo do Monitoramento no Dashboard
+function renderDashMonitor(){
+  const card=document.getElementById('dash-mon-card'), el=document.getElementById('dash-mon'); if(!card||!el) return;
+  const todas=Object.values(SOLPLANET||{});
+  if(!todas.length){ card.style.display='none'; return; }
+  _monCalcMed(); const cr=_monCruzar();
+  const us=todas.filter(u=>cr.ligadas[u.apikey]||!MON_OCULTAS.has(u.apikey));
+  const info={}; us.forEach(u=>{info[u.apikey]=_monInfo(u,cr);});
+  const prob=us.filter(u=>info[u.apikey].prob).sort((a,b)=>info[a.apikey].ordem-info[b.apikey].ordem);
+  const hoje=us.reduce((s,u)=>s+(+u.hojeKwh||0),0);
+  const mk=hojeLocal().slice(0,7), mes=us.reduce((s,u)=>s+(+(u.meses&&u.meses[mk])||0),0);
+  const atu=us.map(u=>u.atualizadoEm).filter(Boolean).sort().pop();
+  const kp=(cls,l,v,sub)=>'<div class="kpi '+cls+'"><div class="kl">'+l+'</div><div class="kv">'+v+'</div>'+(sub?'<div class="ks">'+sub+'</div>':'')+'</div>';
+  const COR={erro:'#D85A30',offline:'#6b7088',alerta:'#f59e0b'}, ROT={erro:'Erro',offline:'Offline',alerta:'Alerta'};
+  const linhas=prob.slice(0,5).map(u=>{
+    const i=info[u.apikey], nome=i.p?.cliente||u.nome||u.apikey, cor=COR[u.status]||'#f59e0b';
+    return '<div onclick="go(\'monitoramento\');monHist(\''+escHtml(u.apikey)+'\',true)" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--cz);cursor:pointer;flex-wrap:wrap">'
+      +'<span style="background:'+cor+'22;color:'+cor+';border-radius:5px;padding:2px 8px;font-size:10.5px;font-weight:700;min-width:54px;text-align:center">'+(ROT[u.status]||'Atenção')+'</span>'
+      +'<div style="flex:1;min-width:160px"><div style="font-size:13px;font-weight:600">'+escHtml(nome)+'</div><div style="font-size:11.5px;color:var(--txts)">'+escHtml(_monMotivos(u,i).join(' · '))+'</div></div></div>';
+  }).join('');
+  card.style.display='';
+  el.innerHTML='<div class="kpi-grid" style="margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'
+    +kp('kpi-ib','Usinas',us.length)
+    +kp('kpi-ig','Funcionando',us.length-prob.length)
+    +kp(prob.length?'kpi-ir':'kpi-ig','Precisam de atenção',prob.length)
+    +kp('kpi-ib','Geração hoje',_monNf(hoje)+' kWh')
+    +kp('kpi-ib','Geração no mês',_monNf(mes)+' kWh')+'</div>'
+    +(prob.length?linhas+(prob.length>5?'<div style="padding-top:8px;font-size:12px;color:var(--txts)">+ '+(prob.length-5)+' outras usinas com alerta — <a href="#" onclick="go(\'monitoramento\');return false" style="color:var(--az);font-weight:600">ver todas</a></div>':'')
+      :'<div style="padding:6px 0;font-size:13px;color:#157a5a;font-weight:600">✓ Nenhum alerta agora — todas as usinas estão comunicando e gerando dentro do esperado.</div>')
+    +(atu?'<div style="padding-top:8px;font-size:11px;color:var(--txts)">Dados coletados em '+new Date(atu).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</div>':'');
 }
 function renderPipeline() {
   const cont = document.getElementById('pipe-container');
@@ -2898,6 +3195,7 @@ function _monAtualizar(){
   const b=document.getElementById('badge-monitor'); if(!b)return;
   _monCalcMed(); const cr=_monCruzar(), n=Object.values(SOLPLANET).filter(u=>(cr.ligadas[u.apikey]||!MON_OCULTAS.has(u.apikey))&&_monInfo(u,cr).prob).length;
   b.style.display=n?'':'none'; b.textContent=n;
+  if(document.getElementById('page-dash')?.classList.contains('on')) renderDashMonitor();
 }
 function renderMonUsinas(){
   const lista=document.getElementById('mon-lista'); if(!lista)return;
