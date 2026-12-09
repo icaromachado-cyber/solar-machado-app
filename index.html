@@ -970,7 +970,7 @@ tr:hover td{background:#f8f9fd}
         </div>
       </div>
       <button class="btn btn-y" onclick="criarUsuario()" style="width:100%;justify-content:center;margin-bottom:20px">+ Criar Usuário</button>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><div style="font-family:'Archivo',system-ui,sans-serif;font-weight:700;font-size:13px;color:var(--az)">Usuários cadastrados</div><button class="btn btn-g" onclick="unificarUsuarios()" title="Junta cadastros repetidos da mesma pessoa">🔀 Unificar repetidos</button></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><div style="font-family:'Archivo',system-ui,sans-serif;font-weight:700;font-size:13px;color:var(--az)">Usuários cadastrados</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-g" id="btn-usr-rem" onclick="_usrVerRem=!_usrVerRem;this.textContent=_usrVerRem?'Ocultar removidos':'Ver removidos';carregarListaUsuarios()">Ver removidos</button><button class="btn btn-g" onclick="unificarUsuarios()" title="Junta cadastros repetidos da mesma pessoa">🔀 Unificar repetidos</button></div></div>
       <div id="lista-usuarios" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto"></div>
     </div>
   </div>
@@ -5472,10 +5472,13 @@ async function unificarUsuarios(){
     toast('✅ '+plano.reduce((a,p)=>a+p.saem.length,0)+' cadastro(s) unificado(s).','ok');window._usuariosCache=null;carregarListaUsuarios();
   }catch(e){toast('Erro: '+e.message,'er');}
 }
+let _usrVerRem=false;
+function reativarUsuarioBt(btn){const uid=btn.getAttribute('data-uid');db.collection('usuarios').doc(uid).update({desativado:false,unificadoCom:firebase.firestore.FieldValue.delete()}).then(()=>{toast('Acesso reativado.','ok');window._usuariosCache=null;carregarListaUsuarios();}).catch(e=>toast('Erro: '+e.message,'er'));}
 async function carregarListaUsuarios(){
   const lista=document.getElementById('lista-usuarios');if(!lista)return;
   lista.innerHTML='<div style="font-size:13px;color:var(--txts);text-align:center;padding:16px">Carregando…</div>';
-  let fbUsers=[];try{const snap=await db.collection('usuarios').get();fbUsers=snap.docs.map(d=>d.data()).filter(u=>!u.desativado);}catch(e){}
+  let fbUsers=[];try{const snap=await db.collection('usuarios').get();fbUsers=snap.docs.map(d=>d.data()).filter(u=>_usrVerRem||!u.desativado);}catch(e){}
+  fbUsers.sort((a,b)=>(a.desativado?1:0)-(b.desativado?1:0));
   const nomesFb=new Set(fbUsers.map(u=>_normNome(u.nome)));
   const extras=EQUIPE_SOLAR.filter(e=>!nomesFb.has(_normNome(e.nome))).map(e=>{return{nome:e.nome,competencia:e.competencia,emoji:e.emoji,perfil:'usuario',email:'—',uid:'_'+e.nome,_fixo:true};});
   const todos=[...fbUsers,...extras];
@@ -5490,12 +5493,13 @@ async function carregarListaUsuarios(){
       +'<div style="display:flex;align-items:center;gap:12px">'
       +'<div style="width:44px;height:44px;border-radius:50%;background:#2E3486;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;line-height:1.2"><span>'+emoji+'</span><span style="font-size:8px;font-weight:700;letter-spacing:0">'+primeiroNome+'</span></div>'
       +'<div style="flex:1"><div style="font-size:13px;font-weight:600">'+u.nome+(isMe?' <span style="font-size:10px;color:var(--az)">(você)</span>':'')+'</div>'
-      +'<div style="font-size:11px;color:var(--txts);margin-top:2px">'+(u._fixo?'':'<span style="background:#e8f8ef;color:#1D9E75;padding:1px 5px;border-radius:3px;font-size:10px">'+u.perfil+'</span> ')+(comp?'<span style="background:#eef0ff;color:#2E3486;padding:1px 5px;border-radius:3px;font-size:10px">'+comp+'</span>':'')+'</div>'
+      +'<div style="font-size:11px;color:var(--txts);margin-top:2px">'+(u._fixo?'':'<span style="background:#e8f8ef;color:#1D9E75;padding:1px 5px;border-radius:3px;font-size:10px">'+u.perfil+'</span> ')+(u.desativado?'<span style="background:#fdecea;color:#D85A30;padding:1px 5px;border-radius:3px;font-size:10px">removido</span> ':'')+(comp?'<span style="background:#eef0ff;color:#2E3486;padding:1px 5px;border-radius:3px;font-size:10px">'+comp+'</span>':'')+'</div>'
       +(u._fixo?'':'<div style="font-size:10.5px;color:#aaa;margin-top:2px">'+u.email+'</div>')
       +'</div>'
       +'<div style="display:flex;gap:5px;flex-shrink:0">'
       +(!u._fixo?'<button onclick="editarUsuario(\''+u.uid+'\')" style="background:var(--azs);border:1px solid #b5d4f4;color:var(--az);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11px">✎</button>':'')
-      +(!isMe&&!u._fixo?'<button data-uid="'+u.uid+'" data-nome="'+u.nome.replace(/"/g,"&quot;")+'" onclick="desativarUsuarioBt(this)" style="background:#fdf0ec;border:1px solid #f5b8a0;color:#D85A30;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11px">Remover</button>':'')
+      +(u.desativado?'<button data-uid="'+u.uid+'" onclick="reativarUsuarioBt(this)" style="background:#e8f8ef;border:1px solid #9fd8b8;color:#157a5a;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11px">↩ Reativar</button>':'')
+      +(!isMe&&!u._fixo&&!u.desativado?'<button data-uid="'+u.uid+'" data-nome="'+u.nome.replace(/"/g,"&quot;")+'" onclick="desativarUsuarioBt(this)" style="background:#fdf0ec;border:1px solid #f5b8a0;color:#D85A30;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11px">Remover</button>':'')
       +'</div>'
       +'</div>'
       +'</div>';
