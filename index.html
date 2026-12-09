@@ -970,7 +970,7 @@ tr:hover td{background:#f8f9fd}
         </div>
       </div>
       <button class="btn btn-y" onclick="criarUsuario()" style="width:100%;justify-content:center;margin-bottom:20px">+ Criar Usuário</button>
-      <div style="font-family:'Archivo',system-ui,sans-serif;font-weight:700;font-size:13px;color:var(--az);margin-bottom:10px">Usuários cadastrados</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><div style="font-family:'Archivo',system-ui,sans-serif;font-weight:700;font-size:13px;color:var(--az)">Usuários cadastrados</div><button class="btn btn-g" onclick="unificarUsuarios()" title="Junta cadastros repetidos da mesma pessoa">🔀 Unificar repetidos</button></div>
       <div id="lista-usuarios" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto"></div>
     </div>
   </div>
@@ -4641,9 +4641,9 @@ function carregarEquipe(cb){
       const nome=semNome?(eq?.nome||(u.email||u.nome||'').split('@')[0]):u.nome;
       return {...u,nome,competencia:u.competencia||eq?.competencia||'',emoji:eq?.emoji||'👤'};
     });
-    const vistos=new Set(doFb.map(u=>u.nome)), emails=new Set(doFb.map(u=>low(u.email)));
-    const extras=EQUIPE_SOLAR.filter(e=>!vistos.has(e.nome)&&!emails.has(low(e.email)));
-    const porNome={};[...doFb,...extras].forEach(u=>{if(!porNome[u.nome])porNome[u.nome]=u;});
+    const vistos=new Set(doFb.map(u=>_normNome(u.nome))), emails=new Set(doFb.map(u=>low(u.email)));
+    const extras=EQUIPE_SOLAR.filter(e=>!vistos.has(_normNome(e.nome))&&!emails.has(low(e.email)));
+    const porNome={};[...doFb,...extras].forEach(u=>{const k=_normNome(u.nome);if(!porNome[k])porNome[k]=u;});
     window._usuariosCache=Object.values(porNome).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
     cb(window._usuariosCache);
   }).catch(()=>{});
@@ -5457,12 +5457,27 @@ async function renderMapa(){
 
 // ══ USUÁRIOS ══
 async function abrirUsuarios(){document.getElementById('mo-usuarios').style.display='flex';carregarListaUsuarios();}
+function _normNome(n){return (n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase();}
+function _usrPontos(u){return (EQUIPE_SOLAR.some(e=>(e.email||'').toLowerCase()===(u.email||'').toLowerCase())?100:0)+(u.perfil==='admin'?4:0)+(u.competencia?2:0)+(u.nome&&!u.nome.includes('@')?1:0);}
+async function unificarUsuarios(){
+  let docs=[];try{const snap=await db.collection('usuarios').get();docs=snap.docs.map(d=>({...d.data(),uid:d.id})).filter(u=>!u.desativado);}catch(e){toast('Não consegui ler os usuários.','er');return;}
+  const grupos={};docs.forEach(u=>{const k=_normNome(u.nome&&!u.nome.includes('@')?u.nome:(u.email||'').split('@')[0]);(grupos[k]=grupos[k]||[]).push(u);});
+  const reps=Object.values(grupos).filter(g=>g.length>1);
+  if(!reps.length){toast('Nenhum cadastro repetido encontrado.','ok');return;}
+  const plano=reps.map(g=>{g.sort((a,b)=>_usrPontos(b)-_usrPontos(a)||((a.criadoEm?.toMillis?.()||0)-(b.criadoEm?.toMillis?.()||0)));return {fica:g[0],saem:g.slice(1)};});
+  const txt=plano.map(p=>'• '+p.fica.nome+': fica '+(p.fica.email||p.fica.uid)+'; sai(em) '+p.saem.map(x=>x.email||x.uid).join(', ')).join('\n');
+  if(!confirm('Vou unificar assim:\n\n'+txt+'\n\nOs e-mails que saem perdem o acesso (quem usava deve entrar com o e-mail que fica). Chamados, visitas e agenda não mudam, pois usam só o nome. Continuar?'))return;
+  try{
+    for(const p of plano)for(const x of p.saem)await db.collection('usuarios').doc(x.uid).update({desativado:true,unificadoCom:p.fica.uid});
+    toast('✅ '+plano.reduce((a,p)=>a+p.saem.length,0)+' cadastro(s) unificado(s).','ok');window._usuariosCache=null;carregarListaUsuarios();
+  }catch(e){toast('Erro: '+e.message,'er');}
+}
 async function carregarListaUsuarios(){
   const lista=document.getElementById('lista-usuarios');if(!lista)return;
   lista.innerHTML='<div style="font-size:13px;color:var(--txts);text-align:center;padding:16px">Carregando…</div>';
-  let fbUsers=[];try{const snap=await db.collection('usuarios').get();fbUsers=snap.docs.map(d=>d.data());}catch(e){}
-  const nomesFb=new Set(fbUsers.map(u=>u.nome));
-  const extras=EQUIPE_SOLAR.filter(e=>!nomesFb.has(e.nome)).map(e=>{return{nome:e.nome,competencia:e.competencia,emoji:e.emoji,perfil:'usuario',email:'—',uid:'_'+e.nome,_fixo:true};});
+  let fbUsers=[];try{const snap=await db.collection('usuarios').get();fbUsers=snap.docs.map(d=>d.data()).filter(u=>!u.desativado);}catch(e){}
+  const nomesFb=new Set(fbUsers.map(u=>_normNome(u.nome)));
+  const extras=EQUIPE_SOLAR.filter(e=>!nomesFb.has(_normNome(e.nome))).map(e=>{return{nome:e.nome,competencia:e.competencia,emoji:e.emoji,perfil:'usuario',email:'—',uid:'_'+e.nome,_fixo:true};});
   const todos=[...fbUsers,...extras];
   window._usuariosCache=todos;
   if(!todos.length){lista.innerHTML='<div style="font-size:13px;color:var(--txts);text-align:center;padding:16px">Nenhum usuário.</div>';return;}
