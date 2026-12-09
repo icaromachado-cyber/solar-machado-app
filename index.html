@@ -182,6 +182,38 @@ body{font-family:'Archivo',system-ui,sans-serif;background:var(--bg);color:var(-
 .kpi .kl{font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.7px;color:var(--txts);margin-bottom:5px}
 .kpi .kv{font-family:'Archivo',system-ui,sans-serif;font-size:24px;font-weight:700;color:var(--az);line-height:1}
 .kpi .ks{font-size:11px;color:var(--txts);margin-top:4px}
+.kpi-grid.k5{grid-template-columns:repeat(5,1fr)}
+.kpi-grid.k5 .kpi{padding:16px 16px}
+.kpi.clk{cursor:pointer}.kpi.clk:hover{transform:translateY(-2px)}
+.kpi .ks b{color:var(--tx)}.kpi .ks .up{color:#1D9E75;font-weight:700}.kpi .ks .dn{color:#D85A30;font-weight:700}
+.dash-hoje{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px;margin-bottom:22px}
+.dash-pend{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.hj-lin{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #f0efe8;cursor:pointer}
+.hj-lin:last-child{border-bottom:none}
+.hj-h{width:54px;flex-shrink:0;text-align:center}
+.hj-h small{display:block;font-size:10px;font-weight:700;letter-spacing:.4px}
+.hj-h b{font-size:14px;color:var(--az)}
+.fn-lin{display:grid;grid-template-columns:128px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:5px 0;cursor:pointer;border-radius:6px}
+.fn-lin:hover{background:rgba(46,52,134,.06)}
+.fn-nm{font-size:12.5px;font-weight:600}
+.fn-bar{height:20px;background:rgba(120,125,150,.14);border-radius:5px;overflow:hidden}
+.fn-bar i{display:block;height:100%}
+.fn-n{font-size:13px;font-weight:700;text-align:right}
+.fn-n small{display:block;font-size:10px;font-weight:700;color:#D85A30}
+.ger-cols{display:flex;align-items:flex-end;gap:10px;height:150px;margin-top:14px;padding:0 4px;border-bottom:1px solid #e4e3dc}
+.ger-c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.ger-c i{display:block;width:100%;max-width:56px;border-radius:5px 5px 0 0;background:#2E3486}
+.ger-c span{font-size:11px;font-weight:700;margin-bottom:4px;white-space:nowrap}
+.ger-m{display:flex;gap:10px;padding:5px 4px 0}
+.ger-m div{flex:1;text-align:center;font-size:11px;color:var(--txts)}
+html.escuro .hj-lin{border-bottom-color:rgba(255,255,255,.1)}html.escuro .ger-cols{border-bottom-color:rgba(255,255,255,.15)}html.escuro .ger-c i,html.escuro .fn-bar div i:first-child[style*="#2E3486"]{background:#6b74e0!important}
+details.dash-recolhe{margin:4px 0 22px}
+details.dash-recolhe>summary{cursor:pointer;font-size:13px;font-weight:700;padding:12px 16px;border:1px solid #e4e3dc;border-radius:10px;background:var(--br);list-style:none;margin-bottom:14px}
+details.dash-recolhe>summary::-webkit-details-marker{display:none}
+details.dash-recolhe[open]>summary{color:var(--az)}
+@media(max-width:1180px){.kpi-grid.k5{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.dash-hoje{grid-template-columns:1fr}}
+@media(max-width:768px){.kpi-grid.k5{grid-template-columns:repeat(2,1fr)}.fn-lin{grid-template-columns:96px minmax(0,1fr) 70px}}
 .ib{background:var(--azs);color:var(--az)}.ig{background:var(--ok2);color:#085041}.iy{background:#fff8e0;color:#633806}.ir{background:var(--er2);color:var(--er)}.iw{background:var(--warn2);color:var(--warn)}
 
 /* ── PAGE HEADER ── */
@@ -1107,13 +1139,50 @@ tr:hover td{background:#f8f9fd}
     <!-- DASHBOARD -->
     <div id="page-dash" class="page on">
       <div id="dash-saudacao"></div>
-      <div class="kpi-grid" id="dash-kpis"></div>
+      <div class="kpi-grid k5" id="dash-kpis"></div>
 
-      <div class="card" style="margin-bottom:22px">
-        <div class="ph" style="margin-bottom:12px"><h2>Precisa de Atenção</h2></div>
-        <div id="dash-pendencias" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px"></div>
+      <div class="dash-hoje">
+        <div class="card">
+          <div class="ph" style="margin-bottom:10px"><h2>Hoje e amanhã</h2><button class="btn btn-g" onclick="go('agenda')">Ver Agenda</button></div>
+          <div id="dash-hoje"></div>
+        </div>
+        <div class="card">
+          <div class="ph" style="margin-bottom:12px"><h2>Precisa de Atenção</h2></div>
+          <div id="dash-pendencias" class="dash-pend"></div>
+        </div>
       </div>
 
+      <div class="card" style="margin-bottom:22px">
+        <div class="ph" style="margin-bottom:12px"><h2>Funil de projetos</h2><span id="dash-funil-sub" style="font-size:12px;color:var(--txts)"></span></div>
+        <div id="dash-funil"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:22px">
+        <div class="ph" style="margin-bottom:6px"><h2>Geração das usinas</h2><button class="btn btn-g" onclick="go('monitoramento')">Monitoramento</button></div>
+        <div id="dash-geracao"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:22px">
+        <div class="ph">
+          <h2>Chamados Recentes</h2>
+          <button class="btn btn-g" onclick="go('chamados')">Ver Todos</button>
+        </div>
+        <div id="dash-chamados"></div>
+      </div>
+
+      <div class="charts-row">
+        <div class="card" style="grid-column:1/-1">
+          <div class="ph">
+            <h2>Leituras da Semana</h2>
+            <button class="btn btn-g" onclick="go('leituras')">Ver Agenda</button>
+          </div>
+          <div id="dash-leituras-semana" style="max-height:280px;overflow-y:auto"><div style="text-align:center;padding:20px;color:var(--txts);font-size:13px">Carregando...</div></div>
+        </div>
+
+      </div>
+
+      <details class="dash-recolhe">
+        <summary>🔗 Links úteis e portais dos inversores</summary>
       <div class="charts-row">
         <div class="card">
           <div class="ph">
@@ -1159,37 +1228,7 @@ tr:hover td{background:#f8f9fd}
           </div>
         </div>
       </div>
-
-      <div class="card" style="min-height:320px;margin-bottom:22px">
-        <div class="ph" style="margin-bottom:12px"><h2>Projetos por Etapa</h2></div>
-        <div class="chart-container" style="height:260px"><canvas id="chart-status"></canvas></div>
-      </div>
-
-      <div class="card">
-        <div class="ph">
-          <h2>Chamados Recentes</h2>
-          <button class="btn btn-g" onclick="go('chamados')">Ver Todos</button>
-        </div>
-        <div id="dash-chamados"></div>
-      </div>
-
-      <div class="charts-row">
-        <div class="card">
-          <div class="ph">
-            <h2>Leituras da Semana</h2>
-            <button class="btn btn-g" onclick="go('leituras')">Ver Agenda</button>
-          </div>
-          <div id="dash-leituras-semana" style="max-height:280px;overflow-y:auto"><div style="text-align:center;padding:20px;color:var(--txts);font-size:13px">Carregando...</div></div>
-        </div>
-
-        <div class="card">
-          <div class="ph">
-            <h2>Próximas Visitas</h2>
-            <button class="btn btn-g" onclick="go('agenda')">Ver Agenda</button>
-          </div>
-          <div id="dash-visitas-hoje" style="max-height:280px;overflow-y:auto"><div style="text-align:center;padding:20px;color:var(--txts);font-size:13px">Carregando...</div></div>
-        </div>
-      </div>
+      </details>
     </div>
 
     <!-- PIPELINE -->
@@ -2613,12 +2652,10 @@ function renderDash() {
     saudEl.innerHTML=`<div class="sol-hero"><div><h1>${saudacao}${primeiroNome?', '+primeiroNome:''}</h1><p>${dataExtenso}</p></div>${solArcoSVG(agora)}</div>`;
   }
 
-  document.getElementById('dash-kpis').innerHTML = `
-    <div class="kpi kpi-ib" onclick="go('projetos')" style="cursor:pointer"><div class="ki ib">📂</div><div class="kl">Total Projetos</div><div class="kv">${PROJETOS.length}</div></div>
-    <div class="kpi kpi-ig" onclick="go('projetos')" style="cursor:pointer"><div class="ki ig">✅</div><div class="kl">Concluídos</div><div class="kv">${conc}</div></div>
-    <div class="kpi kpi-iy" onclick="go('projetos')" style="cursor:pointer"><div class="ki iy">⚡</div><div class="kl">Potência Total</div><div class="kv">${kwp.toFixed(1)} kWp</div></div>
-    <div class="kpi kpi-ir" onclick="go('chamados')" style="cursor:pointer"><div class="ki ir">🛠</div><div class="kl">Chamados Ativos</div><div class="kv">${chAbertos}</div></div>
-  `;
+  renderDashKpis();
+  renderDashHoje();
+  renderDashFunil();
+  renderDashGeracao();
   renderPendencias();
 
   // Kanban mini no dashboard
@@ -2654,9 +2691,99 @@ function renderDash() {
       }).join('')
     + '</div>';
 
-  renderCharts();
   renderDashChamadosEquipe(window._nomeUsuarioLogado);
   renderDashLeiturasSemana();
+}
+
+
+// ══════════════════════════════════════════
+// DASHBOARD v2 — KPIs, Hoje, Funil, Geração
+// ══════════════════════════════════════════
+function _dMesKey(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');}
+function _dUsinasProb(){
+  try{
+    const todas=Object.values(SOLPLANET||{}); if(!todas.length) return null;
+    _monCalcMed(); const cr=_monCruzar();
+    const vis=todas.filter(u=>cr.ligadas[u.apikey]||!MON_OCULTAS.has(u.apikey));
+    return {n:vis.filter(u=>_monInfo(u,cr).prob).length,total:vis.length};
+  }catch(e){return null;}
+}
+function renderDashKpis(){
+  const el=document.getElementById('dash-kpis'); if(!el) return;
+  const hoje=new Date(), mk=_dMesKey(hoje), mkAnt=_dMesKey(new Date(hoje.getFullYear(),hoje.getMonth()-1,1));
+  const kpi=(cor,ico,lbl,val,sub,go_)=>`<div class="kpi clk kpi-${cor}" onclick="${go_}"><div class="ki ${cor}">${ico}</div><div class="kl">${lbl}</div><div class="kv">${val}</div><div class="ks">${sub}</div></div>`;
+  // 1) projetos em andamento
+  const and=PROJETOS.filter(p=>p.etapa!=='Concluído');
+  const novos=PROJETOS.filter(p=>(p.dataInicio||'').slice(0,7)===mk).length;
+  // 2) propostas do mês
+  const doMes=m=>ORCAMENTOS.filter(o=>o.geradoEm?.toDate&&_dMesKey(o.geradoEm.toDate())===m);
+  const pm=doMes(mk), pa=doMes(mkAnt), apr=pm.filter(o=>o.status==='Aprovada').length;
+  const conv=pm.length?Math.round(apr/pm.length*100):0, convA=pa.length?Math.round(pa.filter(o=>o.status==='Aprovada').length/pa.length*100):null;
+  const limite=ORCAMENTOS.length>=100?' <span title="O app carrega só as últimas 100 propostas">*</span>':'';
+  // 3) instalações nos próximos 7 dias
+  const h0=hojeLocal(), d7=new Date(); d7.setDate(d7.getDate()+7); const h7=dataLocalDeDate(d7);
+  const inst=VISITAS.filter(v=>v.tipo==='Instalação'&&(v.status==='Agendada'||v.status==='Reagendada')&&v.data>=h0&&v.data<=h7).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+  const proxI=inst[0]?('próxima: '+(inst[0].data===h0?'hoje':fmt_data(inst[0].data))):'nenhuma agendada';
+  // 4) chamados abertos
+  const ab=CHAMADOS.filter(c=>c.status!=='Resolvido'), urg=ab.filter(c=>c.prioridade==='Urgente').length;
+  // 5) usinas com problema
+  const us=_dUsinasProb();
+  el.innerHTML=
+    kpi('ib','📂','Em andamento',and.length,`<b>${novos}</b> novo${novos===1?'':'s'} neste mês`,"go('pipeline')")
+   +kpi('ig','📝','Propostas do mês',pm.length,`<b>${apr}</b> aprovada${apr===1?'':'s'} · ${conv}%${convA!=null?` <span style="opacity:.8">(mês ant. ${convA}%)</span>`:''}${limite}`,"go('historico')")
+   +kpi('iy','🔨','Instalações · 7 dias',inst.length,proxI,"go('agenda')")
+   +kpi('ir','🛠','Chamados abertos',ab.length,urg?`<span class="dn">${urg} urgente${urg>1?'s':''}</span>`:'nenhum urgente',"go('chamados')")
+   +(us?kpi(us.n?'ir':'ig','📡','Usinas com problema',us.n,`de ${us.total} monitoradas`,"go('monitoramento')"):'');
+  el.classList.toggle('k5',true);
+}
+function renderDashHoje(){
+  const cont=document.getElementById('dash-hoje'); if(!cont) return;
+  const h0=hojeLocal(), am=new Date(); am.setDate(am.getDate()+1); const h1=dataLocalDeDate(am);
+  const lista=VISITAS.filter(v=>(v.data===h0||v.data===h1)&&(v.status==='Agendada'||v.status==='Reagendada'))
+    .sort((a,b)=>((a.data||'')+(a.hora||'')).localeCompare((b.data||'')+(b.hora||'')));
+  if(!lista.length){cont.innerHTML='<div style="text-align:center;padding:26px 10px;color:var(--txts);font-size:13px">Nada agendado para hoje nem amanhã.</div>';return;}
+  cont.innerHTML=lista.slice(0,8).map(v=>{
+    const isH=v.data===h0, inst=v.tipo==='Instalação';
+    return `<div class="hj-lin" onclick="go('agenda')">
+      <div class="hj-h"><small style="color:${isH?'#D85A30':'var(--txts)'}">${isH?'HOJE':'AMANHÃ'}</small><b>${v.hora||'—'}</b></div>
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${inst?'🔨':'📍'} ${escHtml(v.clienteNome||v.projetoNome||'—')}</div>
+      <div style="font-size:11px;color:var(--txts)">${escHtml(v.tipo||'Visita')}${partsDe(v).length?' · '+escHtml(partsDe(v).join(', ')):''}</div></div></div>`;
+  }).join('')+(lista.length>8?`<div style="font-size:11px;color:var(--txts);text-align:center;padding:6px">+${lista.length-8} mais na Agenda</div>`:'');
+}
+function renderDashFunil(){
+  const el=document.getElementById('dash-funil'); if(!el) return;
+  const h=new Date(hojeLocal()+'T12:00');
+  const cont=ETAPAS.map(e=>{
+    const ps=PROJETOS.filter(p=>p.etapa===e);
+    const par=e==='Concluído'?0:ps.filter(p=>{const b=p.etapaDesde||p.dataInicio; return b&&Math.round((h-new Date(b+'T12:00'))/86400000)>60;}).length;
+    return {e,n:ps.length,par};
+  });
+  const mx=Math.max(1,...cont.map(c=>c.n)), totPar=cont.reduce((a,c)=>a+c.par,0);
+  const sub=document.getElementById('dash-funil-sub'); if(sub) sub.innerHTML=totPar?`<b style="color:#D85A30">${totPar}</b> parado${totPar>1?'s':''} há mais de 60 dias`:'nenhum parado há mais de 60 dias';
+  el.innerHTML=cont.map(c=>{
+    return `<div class="fn-lin" onclick="go('pipeline');setPipeTab(PIPE_VENDAS.includes('${c.e}')?'vendas':'exec')" title="Abrir no Pipeline">
+      <div class="fn-nm">${c.e}</div>
+      <div class="fn-bar"><div style="display:flex;height:100%;width:${c.n?Math.max(3,c.n/mx*100):0}%"><i style="flex:${c.n-c.par};background:${c.e==='Concluído'?'#1D9E75':'#2E3486'}"></i><i style="flex:${c.par};background:#D85A30"></i></div></div>
+      <div class="fn-n">${c.n}${c.par?`<small>${c.par} parado${c.par>1?'s':''}</small>`:''}</div></div>`;
+  }).join('');
+}
+function renderDashGeracao(){
+  const el=document.getElementById('dash-geracao'); if(!el) return;
+  const us=Object.values(SOLPLANET||{});
+  const tot={}; us.forEach(u=>Object.entries(u.meses||{}).forEach(([k,v])=>{tot[k]=(tot[k]||0)+(+v||0);}));
+  const ks=Object.keys(tot).sort().slice(-6);
+  if(!ks.length){el.innerHTML='<div style="text-align:center;padding:22px;color:var(--txts);font-size:13px">A geração mensal aparece depois da próxima coleta do Monitoramento.</div>';return;}
+  const nf=v=>Math.round(v).toLocaleString('pt-BR'), MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const mkAt=_dMesKey(new Date()), mx=Math.max(...ks.map(k=>tot[k]),1);
+  const ult=ks[ks.length-1], pen=ks[ks.length-2];
+  let resumo='';
+  const lbl=k=>MES[+k.slice(5)-1]+'/'+k.slice(2,4);
+  if(pen){const d=tot[pen]?((tot[ult]-tot[pen])/tot[pen]*100):0; resumo=`<b>${lbl(ult)}</b>${ult===mkAt?' (mês em curso)':''}: ${nf(tot[ult])} kWh · <b>${lbl(pen)}</b>: ${nf(tot[pen])} kWh`+(ult===mkAt?'':` · <span class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d.toFixed(0)}%</span>`);}
+  else resumo=`<b>${lbl(ult)}</b>: ${nf(tot[ult])} kWh`;
+  el.innerHTML=`<div style="font-size:12px;color:var(--txts)">Soma de ${us.length} usinas · ${resumo}</div>
+    <div class="ger-cols">${ks.map(k=>`<div class="ger-c"><span>${nf(tot[k])}</span><i style="height:${Math.max(3,tot[k]/mx*100*0.78)}%;${k===mkAt?'opacity:.55':''}" title="${lbl(k)}: ${nf(tot[k])} kWh"></i></div>`).join('')}</div>
+    <div class="ger-m">${ks.map(k=>`<div>${lbl(k)}${k===mkAt?'*':''}</div>`).join('')}</div>
+    ${ks.includes(mkAt)?'<div style="font-size:10.5px;color:var(--txts);margin-top:6px">* mês em curso, ainda incompleto</div>':''}`;
 }
 
 function renderPendencias(){
