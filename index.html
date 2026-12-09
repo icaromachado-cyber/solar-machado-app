@@ -608,6 +608,16 @@ html.escuro [style*="color: rgb(136, 136, 136)" i]:not(#prop-card):not(#prop-car
 .bg-vazio{padding:22px 18px;font-size:13px;color:var(--txts);line-height:1.6}
 #btn-busca kbd{font-family:inherit;font-size:10px;background:var(--cz);color:var(--txts);border-radius:4px;padding:1px 5px;margin-left:6px}
 @media(max-width:700px){#btn-busca kbd,#btn-busca .btn-txt{display:none}#btn-busca{padding:8px 11px}#busca-geral{padding-top:14px}}
+
+#bottom-bar{display:none}
+@media(max-width:768px){
+  #bottom-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--br);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(18,21,61,.08)}
+  #bottom-bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--txts);font-family:inherit;font-size:10.5px;font-weight:600;padding:4px 2px;cursor:pointer;min-width:0}
+  #bottom-bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #bottom-bar button.on{color:var(--az)}
+  .main{padding-bottom:74px}
+  .toast{bottom:84px}
+}
 </style>
 
 <style id="sm-redesign">
@@ -974,6 +984,15 @@ tr:hover td{background:#f8f9fd}
 <style>
 @keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
 </style>
+
+<nav id="bottom-bar" aria-label="Atalhos">
+  <button data-p="dash" onclick="go('dash')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Início</span></button>
+  <button data-p="pipeline" onclick="go('pipeline')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l-3 18M18 3l3 18M5 9h14M4 15h16"/></svg><span>Pipeline</span></button>
+  <button data-p="agenda" onclick="go('agenda')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Agenda</span></button>
+  <button data-p="chamados" onclick="go('chamados')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 005 5L21 13l-8 8-4-4 8-8zM3 21l5-5"/></svg><span>Chamados</span></button>
+  <button onclick="abrirBusca()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Buscar</span></button>
+  <button onclick="toggleMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+</nav>
 
 <div class="sb-overlay" id="sb-overlay" onclick="toggleMenu()"></div>
 
@@ -2497,6 +2516,7 @@ function go(p) {
     const _alias={historico:'propostas',historicoWallbox:'wallbox'}, _q=_alias[p]||p;
     if (n.getAttribute('onclick')?.includes("'"+_q+"'")) n.classList.add('on');
   });
+  document.querySelectorAll('#bottom-bar button[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
   if(p==='dash') renderDash();
   if(p==='pipeline') renderPipeline();
   if(p==='projetos') renderProjetos();
@@ -2717,6 +2737,15 @@ function renderCharts() {
 const PIPE_VENDAS = ["Proposta","Aprovação"];
 let _pipeTab = 'vendas';
 function setPipeTab(t){ _pipeTab = t; renderPipeline(); }
+function _pipeDias(p){
+  if(p.etapa==='Concluído') return '';
+  const ini=p.etapaDesde||''; let base=ini, rot='na etapa';
+  if(!base&&p.dataInicio){ base=p.dataInicio; rot='no projeto'; }
+  if(!base) return '';
+  const d=Math.max(0,Math.round((new Date(hojeLocal()+'T12:00')-new Date(base+'T12:00'))/86400000));
+  const cor=d>60?'#D85A30':d>30?'#B8860B':'var(--txts)', pes=d>30?'700':'500';
+  return '<div style="font-size:11px;margin-top:6px;color:'+cor+';font-weight:'+pes+'">⏱ '+(d===0?'hoje':d+(d===1?' dia ':' dias ')+rot)+(d>60?' · parado':'')+'</div>';
+}
 function _pipeInstalacao(p){
   if(typeof VISITAS==='undefined') return '';
   const v = VISITAS.filter(x=>x.tipo==='Instalação' && String(x.projetoId)===String(p.id) && (x.status==='Agendada'||x.status==='Reagendada')).sort((a,b)=>(a.data||'').localeCompare(b.data||''))[0];
@@ -2821,6 +2850,7 @@ function renderPipeline() {
               <span class="pckwp">R$ ${fmt(p.valor)}</span>
               ${p.obs?`<div class="pcard-obs">📝 ${p.obs.length>60?p.obs.slice(0,60)+'…':p.obs}</div>`:''}
               ${e==='Instalação'?_pipeInstalacao(p):''}
+              ${_pipeDias(p)}
             </div>`).join('')}
         </div></div>`;
   }).join('');
@@ -2900,7 +2930,7 @@ function drop(ev, novaEtapa) {
   const id = ev.dataTransfer.getData("projectId");
   const p = PROJETOS.find(x => x.id == id);
   if (p && p.etapa !== novaEtapa) {
-    p.etapa = novaEtapa;
+    p.etapa = novaEtapa; p.etapaDesde = hojeLocal();
     fbWrite('projetos', id, p).then(() => {
       toast(`Projeto movido para ${novaEtapa}`, 'ok');
       renderPipeline();
@@ -3681,7 +3711,7 @@ function saveProjeto(){
   const obj={
     id, cliente:g('p-cli'), nome:g('p-nome'), dataNascimento:g('p-nasc'),
     cpf:g('p-cpf'), tel:g('p-tel'), email:g('p-email'), uc:g('p-uc'), estado:g('p-est'),
-    etapa:g('p-etapa'), possuiBeneficiario:g('p-ben'),
+    etapa:g('p-etapa'), etapaDesde:(()=>{const o=editProjId?PROJETOS.find(x=>x.id===editProjId):null; return (o&&o.etapa===g('p-etapa'))?(o.etapaDesde||''):hojeLocal();})(), possuiBeneficiario:g('p-ben'),
     kwp:parseFloat(g('p-kwp'))||0, valor:parseFloat(g('p-val'))||0,
     geracaoMensalEstimada:parseFloat(g('p-ger-mensal'))||0,
     montador:g('p-mont'), tensao:g('p-tensao'), origemSistema:g('p-origem'), ampliacoes:(editProjId?(PROJETOS.find(x=>x.id===editProjId)?.ampliacoes||[]):[]), solplanetApikey:g('p-solplanet'),
@@ -5750,7 +5780,7 @@ async function _criarProjetoDaProposta(id){
   const qtd=o.modulos||0, wp=o.wpMod||0, kwp=Math.round(qtd*wp/10)/100;
   const pid=_proxProjId();
   const proj={
-    id:pid, cliente:nome, nome, tel:o.telefone||'', etapa:'Visita Técnica', possuiBeneficiario:'Não',
+    id:pid, cliente:nome, nome, tel:o.telefone||'', etapa:'Visita Técnica', etapaDesde:hojeLocal(), possuiBeneficiario:'Não',
     kwp, valor:o.valor||0, geracaoMensalEstimada:o.geracao||0,
     modulos_list:qtd?[{marca:'',qtd,wp}]:[], inversores_list:o.inversor?[{marca:o.inversor,pot:o.potInv||'',qtd:o.qtdInversores||1}]:[],
     modulos:qtd, wpMod:wp, inversor:o.inversor||'', potInv:(o.potInv||0)*(o.qtdInversores||1),
