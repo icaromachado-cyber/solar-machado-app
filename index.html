@@ -591,6 +591,23 @@ html.escuro [style*="color: rgb(136, 136, 136)" i]:not(#prop-card):not(#prop-car
 /* botão do tema */
 #btn-tema{width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.7);border-radius:6px;padding:6px;cursor:pointer;font-size:11px;margin-bottom:6px}
 #btn-tema:hover{background:rgba(255,255,255,.14)}
+
+.seg-tabs{display:inline-flex;background:var(--cz);border-radius:10px;padding:3px;gap:2px;margin-bottom:16px}
+.seg-tabs button{border:none;background:transparent;color:var(--txts);font-family:inherit;font-size:13px;font-weight:600;padding:7px 16px;border-radius:8px;cursor:pointer}
+.seg-tabs button.on{background:var(--br);color:var(--az);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+#busca-geral{display:none;position:fixed;inset:0;background:rgba(10,12,34,.55);z-index:10000;align-items:flex-start;justify-content:center;padding:72px 14px 14px}
+#busca-geral .bg-box{background:var(--br);color:var(--txt);border-radius:14px;width:100%;max-width:600px;box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:hidden;animation:slideDown .18s ease}
+#busca-geral input{width:100%;border:none;outline:none;padding:16px 18px;font-size:16px;background:transparent;color:var(--txt);border-bottom:1px solid var(--cz);font-family:inherit}
+#busca-res{max-height:min(60vh,460px);overflow-y:auto;padding:6px 0}
+.bg-g{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--txts);padding:10px 18px 4px}
+.bg-i{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer}
+.bg-i.on,.bg-i:hover{background:var(--azs)}
+.bg-i .bt{font-size:14px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bg-i .bs{font-size:12px;color:var(--txts);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bg-vazio{padding:22px 18px;font-size:13px;color:var(--txts);line-height:1.6}
+#btn-busca kbd{font-family:inherit;font-size:10px;background:var(--cz);color:var(--txts);border-radius:4px;padding:1px 5px;margin-left:6px}
+@media(max-width:700px){#btn-busca kbd,#btn-busca .btn-txt{display:none}#btn-busca{padding:8px 11px}#busca-geral{padding-top:14px}}
 </style>
 
 <style id="sm-redesign">
@@ -970,48 +987,42 @@ tr:hover td{background:#f8f9fd}
     </div>
   </div>
   <nav class="sb-nav">
-    <div class="nav-sec">Visão Geral</div>
+    <div class="nav-sec">Início</div>
     <div class="ni on" onclick="go('dash');toggleMenu(false)">
       <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><span>Dashboard</span>
     </div>
+    <div class="nav-sec">Vender</div>
     <div class="ni" onclick="go('pipeline');toggleMenu(false)">
       <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l-3 18M18 3l3 18M5 9h14M4 15h16"/></svg></div><span>Pipeline</span>
     </div>
-    <div class="nav-sec">Operacional</div>
+    <div class="ni" onclick="_editandoOrcamentoId=null;_numeroPropostaAtual=null;_dataPropostaAtual=null;go('propostas');toggleMenu(false)">
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></div><span>Propostas</span>
+    </div>
+    <div class="ni" onclick="go('wallbox');toggleMenu(false)">
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/></svg></div><span>Wallbox</span>
+    </div>
+    <div class="nav-sec">Clientes</div>
     <div class="ni" onclick="go('projetos');toggleMenu(false)">
       <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><span>Projetos</span>
-    </div>
-    <div class="ni" onclick="go('chamados');toggleMenu(false)">
-      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 005 5L21 13l-8 8-4-4 8-8zM3 21l5-5"/></svg></div><span>Chamados</span>
     </div>
     <div class="ni" onclick="go('agenda');toggleMenu(false)">
       <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span>Agenda</span>
     </div>
-    <div class="ni" onclick="go('relatorio');toggleMenu(false)">
-      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 12h6M9 16h6"/></svg></div><span>Relatório Diário</span>
+    <div class="ni" onclick="go('chamados');toggleMenu(false)">
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 005 5L21 13l-8 8-4-4 8-8zM3 21l5-5"/></svg></div><span>Chamados</span>
+    </div>
+    <div class="nav-sec">Acompanhar</div>
+    <div class="ni" onclick="go('monitoramento');toggleMenu(false)">
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><span>Monitoramento</span><span id="badge-monitor" style="display:none;margin-left:auto;background:#D85A30;color:#fff;border-radius:10px;padding:1px 7px;font-size:10.5px;font-weight:600"></span>
     </div>
     <div class="ni" onclick="go('leituras');toggleMenu(false)">
       <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><span>Leituras</span><span id="badge-leituras" style="display:none;margin-left:auto;background:#e74c3c;color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700"></span>
     </div>
-    <div class="ni" onclick="go('monitoramento');toggleMenu(false)">
-      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><span>Monitoramento</span><span id="badge-monitor" style="display:none;margin-left:auto;background:#D85A30;color:#fff;border-radius:10px;padding:1px 7px;font-size:10.5px;font-weight:600"></span>
-    </div>
     <div class="ni" onclick="go('mapa');toggleMenu(false)">
       <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><span>Mapa de Clientes</span>
     </div>
-    <div class="nav-sec">Comercial Solar</div>
-    <div class="ni" onclick="_editandoOrcamentoId=null;_numeroPropostaAtual=null;_dataPropostaAtual=null;go('propostas');toggleMenu(false)">
-      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></div><span>Propostas</span>
-    </div>
-    <div class="ni" onclick="go('historico');toggleMenu(false)">
-      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11a1 1 0 01-1 1H5a1 1 0 01-1-1zM4 8l2-4h12l2 4M10 12h4"/></svg></div><span>Histórico</span>
-    </div>
-    <div class="nav-sec">Comercial Wallbox</div>
-    <div class="ni" onclick="go('wallbox');toggleMenu(false)">
-      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/></svg></div><span>Orçamento</span>
-    </div>
-    <div class="ni" onclick="go('historicoWallbox');toggleMenu(false)">
-      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11a1 1 0 01-1 1H5a1 1 0 01-1-1zM4 8l2-4h12l2 4M10 12h4"/></svg></div><span>Histórico</span>
+    <div class="ni" onclick="go('relatorio');toggleMenu(false)">
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 12h6M9 16h6"/></svg></div><span>Relatório Diário</span>
     </div>
   </nav>
   <div class="sb-foot">
@@ -1036,6 +1047,7 @@ tr:hover td{background:#f8f9fd}
       <div class="tb-title" id="tb-title">Dashboard</div>
     </div>
     <div class="tb-right">
+      <button class="btn btn-g" id="btn-busca" onclick="abrirBusca()" title="Buscar cliente, projeto, chamado… (Ctrl+K)">🔍 <span class="btn-txt">Buscar</span><kbd>Ctrl K</kbd></button>
       <button class="btn btn-y" id="btn-novo" onclick="openNovo()">
         <span>+</span><span class="btn-txt">Novo</span>
       </button>
@@ -1310,6 +1322,7 @@ tr:hover td{background:#f8f9fd}
 
     <!-- PROPOSTAS -->
     <div id="page-propostas" class="page">
+      <div class="seg-tabs"><button class="on" onclick="_editandoOrcamentoId=null;_numeroPropostaAtual=null;_dataPropostaAtual=null;go('propostas')">✏️ Nova proposta</button><button onclick="go('historico')">📁 Histórico</button></div>
       <div style="margin-bottom:20px">
         <h2 style="font-family:'Archivo',system-ui,sans-serif;font-size:19px;font-weight:700;color:var(--az)">Propostas</h2>
         <div style="font-size:13px;color:var(--txts);margin-top:4px">Gere propostas profissionais para enviar no WhatsApp</div>
@@ -1556,6 +1569,7 @@ tr:hover td{background:#f8f9fd}
 
     <!-- PAGE WALLBOX -->
     <div id="page-wallbox" class="page">
+      <div class="seg-tabs"><button class="on" onclick="go('wallbox')">✏️ Novo orçamento</button><button onclick="go('historicoWallbox')">📁 Histórico</button></div>
       <div style="margin-bottom:20px">
         <h2 style="font-family:'Archivo',system-ui,sans-serif;font-size:19px;font-weight:700;color:var(--az)">Orçamento Wallbox</h2>
         <div style="font-size:13px;color:var(--txts);margin-top:4px">Monte o orçamento de instalação de carregador veicular e envie no WhatsApp</div>
@@ -1666,6 +1680,7 @@ tr:hover td{background:#f8f9fd}
 
     <!-- PAGE HISTÓRICO -->
     <div id="page-historico" class="page">
+      <div class="seg-tabs"><button onclick="_editandoOrcamentoId=null;_numeroPropostaAtual=null;_dataPropostaAtual=null;go('propostas')">✏️ Nova proposta</button><button class="on" onclick="go('historico')">📁 Histórico</button></div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
         <div>
           <h1 style="font-family:'Archivo',system-ui,sans-serif;font-size:20px;font-weight:700;color:var(--az)">Histórico de Orçamentos</h1>
@@ -1688,6 +1703,7 @@ tr:hover td{background:#f8f9fd}
 
     <!-- PAGE HISTÓRICO WALLBOX -->
     <div id="page-historicoWallbox" class="page">
+      <div class="seg-tabs"><button onclick="go('wallbox')">✏️ Novo orçamento</button><button class="on" onclick="go('historicoWallbox')">📁 Histórico</button></div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
         <div>
           <h1 style="font-family:'Archivo',system-ui,sans-serif;font-size:20px;font-weight:700;color:var(--az)">Histórico de Orçamentos Wallbox</h1>
@@ -1836,6 +1852,14 @@ tr:hover td{background:#f8f9fd}
     <button class="mcls" onclick="closeDet()">✕</button>
   </div>
   <div class="det-body" id="det-content"></div>
+</div>
+
+<!-- BUSCA GERAL -->
+<div id="busca-geral" onclick="if(event.target===this)fecharBusca()">
+  <div class="bg-box">
+    <input id="busca-in" type="text" autocomplete="off" placeholder="Buscar cliente, CPF, UC, telefone, chamado, proposta…" oninput="renderBusca()" onkeydown="buscaTecla(event)">
+    <div id="busca-res"></div>
+  </div>
 </div>
 
 <!-- MODAL AUDITORIA -->
@@ -2470,7 +2494,8 @@ function go(p) {
   document.getElementById('tb-title').textContent = titles[p]||p;
   // Destacar item ativo na sidebar
   document.querySelectorAll('.ni').forEach(n => {
-    if (n.getAttribute('onclick')?.includes("'"+p+"'")) n.classList.add('on');
+    const _alias={historico:'propostas',historicoWallbox:'wallbox'}, _q=_alias[p]||p;
+    if (n.getAttribute('onclick')?.includes("'"+_q+"'")) n.classList.add('on');
   });
   if(p==='dash') renderDash();
   if(p==='pipeline') renderPipeline();
@@ -2699,6 +2724,66 @@ function _pipeInstalacao(p){
   return `<div class="pcard-obs" style="color:#D85A30;font-weight:600">🔨 Instalação ${(v.data||'').split('-').reverse().join('/')}${v.hora?' às '+v.hora:''}${v.responsavel?'<br>👷 Instalador: '+escHtml(v.responsavel):''}</div>`;
 }
 
+
+
+// ══════════════════════════════════════════
+// BUSCA GERAL (Ctrl+K, "/" ou botão 🔍 no topo)
+// ══════════════════════════════════════════
+let _buscaItens=[], _buscaSel=0;
+const _bn=t=>String(t==null?'':t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function abrirBusca(){
+  const o=document.getElementById('busca-geral'); if(!o) return;
+  o.style.display='flex';
+  const i=document.getElementById('busca-in'); i.value=''; renderBusca(); setTimeout(()=>i.focus(),30);
+}
+function fecharBusca(){ const o=document.getElementById('busca-geral'); if(o) o.style.display='none'; }
+function _buscar(q){
+  const tk=_bn(q).split(/\s+/).filter(Boolean); if(!tk.length) return [];
+  const ok=txt=>{const n=_bn(txt); return tk.every(t=>n.includes(t));};
+  const dig=t=>String(t||'').replace(/\D/g,'');
+  const out=[]; const add=(g,t,s,a)=>out.push({g,t,s,a});
+  const cli=id=>{const p=PROJETOS.find(x=>x.id===id); return p?p.cliente:'';};
+  PROJETOS.filter(p=>ok([p.cliente,p.nome,p.cpf,dig(p.cpf),p.uc,p.tel,dig(p.tel),p.end,p.etapa,p.cep].join(' '))).slice(0,6)
+    .forEach(p=>add('Projetos',p.cliente||('#'+p.id),[p.etapa,p.kwp?p.kwp+' kWp':'',p.uc?'UC '+p.uc:''].filter(Boolean).join(' · '),()=>openDet(p.id)));
+  CHAMADOS.filter(c=>ok([c.tipo,c.desc,c.clienteAvulso,cli(c.projetoId),c.status].join(' '))).slice(0,5)
+    .forEach(c=>add('Chamados',(c.tipo||'Chamado')+' · '+(cli(c.projetoId)||c.clienteAvulso||'Avulso'),[c.status,c.prioridade].filter(Boolean).join(' · '),()=>abrirDetChamado(c.id)));
+  (typeof ORCAMENTOS!=='undefined'?ORCAMENTOS:[]).filter(o=>ok([o.nome,o.telefone,dig(o.telefone),o.cidade,o.numero].join(' '))).slice(0,5)
+    .forEach(o=>add('Propostas',o.nome||'—',[o.numero?'Nº '+o.numero:'',o.valor?'R$ '+Number(o.valor).toLocaleString('pt-BR'):'',o.status].filter(Boolean).join(' · '),()=>{go('historico');const b=document.getElementById('orc-busca');if(b){b.value=o.nome||'';}renderOrcamentos();}));
+  (typeof VISITAS!=='undefined'?VISITAS:[]).filter(v=>v.status==='Agendada'||v.status==='Reagendada').filter(v=>ok([v.clienteNome,v.projetoNome,v.tipo,v.responsavel].join(' '))).slice(0,4)
+    .forEach(v=>add('Agenda',(v.clienteNome||v.projetoNome||'—'),[v.tipo,(v.data||'').split('-').reverse().join('/'),v.hora].filter(Boolean).join(' · '),()=>go('agenda')));
+  Object.values(SOLPLANET||{}).filter(u=>ok([u.nome,u.apikey].join(' '))).slice(0,4)
+    .forEach(u=>add('Usinas',u.nome||u.apikey,'Monitoramento · '+(u.status||''),()=>{go('monitoramento');monHist(u.apikey,true);}));
+  return out;
+}
+function renderBusca(){
+  const q=document.getElementById('busca-in').value, el=document.getElementById('busca-res');
+  _buscaItens=_buscar(q); _buscaSel=0;
+  if(!q.trim()){ el.innerHTML='<div class="bg-vazio">Digite o <strong>nome</strong>, <strong>CPF</strong>, <strong>UC</strong> ou <strong>telefone</strong> do cliente.<br>Procura em projetos, chamados, propostas, agenda e usinas.<br><span style="font-size:12px">Atalhos: <b>Ctrl+K</b> ou <b>/</b> abrem a busca · <b>↑ ↓</b> escolhem · <b>Enter</b> abre · <b>Esc</b> fecha</span></div>'; return; }
+  if(!_buscaItens.length){ el.innerHTML='<div class="bg-vazio">Nada encontrado para “'+escHtml(q)+'”. Tente só o primeiro nome ou parte do CPF/UC.</div>'; return; }
+  let g='', h='';
+  _buscaItens.forEach((it,i)=>{
+    if(it.g!==g){ g=it.g; h+='<div class="bg-g">'+it.g+'</div>'; }
+    h+='<div class="bg-i'+(i===0?' on':'')+'" data-i="'+i+'" onclick="buscaAbrir('+i+')"><span class="bt">'+escHtml(it.t)+'</span><span class="bs">'+escHtml(it.s||'')+'</span></div>';
+  });
+  el.innerHTML=h;
+}
+function buscaAbrir(i){ const it=_buscaItens[i]; if(!it) return; fecharBusca(); try{it.a();}catch(e){console.warn(e);} }
+function buscaTecla(e){
+  if(e.key==='Escape'){ fecharBusca(); return; }
+  if(e.key==='Enter'){ buscaAbrir(_buscaSel); return; }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault(); if(!_buscaItens.length) return;
+    _buscaSel=(_buscaSel+(e.key==='ArrowDown'?1:-1)+_buscaItens.length)%_buscaItens.length;
+    document.querySelectorAll('#busca-res .bg-i').forEach((n,i)=>n.classList.toggle('on',i===_buscaSel));
+    document.querySelector('#busca-res .bg-i.on')?.scrollIntoView({block:'nearest'});
+  }
+}
+document.addEventListener('keydown',e=>{
+  const alvo=e.target, digitando=alvo&&(alvo.tagName==='INPUT'||alvo.tagName==='TEXTAREA'||alvo.tagName==='SELECT'||alvo.isContentEditable);
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); abrirBusca(); }
+  else if(e.key==='/'&&!digitando&&!e.ctrlKey&&!e.metaKey){ e.preventDefault(); abrirBusca(); }
+  else if(e.key==='Escape'&&document.getElementById('busca-geral')?.style.display==='flex'){ fecharBusca(); }
+});
 
 // Tela escura (lembrada neste aparelho)
 function alternarTema(){
