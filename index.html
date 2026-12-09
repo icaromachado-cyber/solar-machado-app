@@ -621,6 +621,32 @@ html.escuro [style*="color: rgb(136, 136, 136)" i]:not(#prop-card):not(#prop-car
 .det-tabs{display:flex;overflow-x:auto;max-width:100%;margin-bottom:14px}
 .det-tabs button{white-space:nowrap;flex:1;padding:7px 9px;font-size:12.5px}
 .det-tabs{scrollbar-width:none}.det-tabs::-webkit-scrollbar{display:none}
+
+/* ══ LEGIBILIDADE: cinzas claros demais e letras minúsculas ══ */
+html:not(.escuro) [style*="color:#888;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),
+html:not(.escuro) [style$="color:#888" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),
+html:not(.escuro) [style*="color: #888;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),
+html:not(.escuro) [style$="color: #888" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *){color:#6b7088!important}
+html:not(.escuro) [style*="color:#999;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),
+html:not(.escuro) [style$="color:#999" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),
+html:not(.escuro) [style*="color: #999;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),
+html:not(.escuro) [style$="color: #999" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *){color:#6b7088!important}
+html:not(.escuro) [style*="color:#aaa;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),
+html:not(.escuro) [style$="color:#aaa" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),
+html:not(.escuro) [style*="color: #aaa;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),
+html:not(.escuro) [style$="color: #aaa" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *){color:#7b8097!important}
+html:not(.escuro) [style*="color:#bbb;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),
+html:not(.escuro) [style$="color:#bbb" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),
+html:not(.escuro) [style*="color: #bbb;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),
+html:not(.escuro) [style$="color: #bbb" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *){color:#7b8097!important}
+[style*="font-size:10px;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),[style$="font-size:10px" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *){font-size:11px!important}
+[style*="font-size:10.5px;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),[style$="font-size:10.5px" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *){font-size:11px!important}
+[style*="font-size:9.5px;" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *),[style$="font-size:9.5px" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *):not(.sb):not(.sb *){font-size:10.5px!important}
+.empty{padding:36px 20px}
+.empty .ei{font-size:36px;opacity:1;margin-bottom:8px}
+.empty .et{font-size:15px;font-weight:700;color:var(--txt);margin-bottom:4px}
+.empty .ed{font-size:13px;color:var(--txts);max-width:380px;margin:0 auto 14px;line-height:1.5}
+.empty .ea{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 </style>
 
 <style id="sm-redesign">
@@ -2847,6 +2873,13 @@ function detAba(k){
   document.querySelectorAll('#det-content .det-pane').forEach(p=>{p.style.display=p.dataset.k===k?'':'none';});
 }
 
+
+// Tela vazia que explica e oferece o próximo passo
+function _vazio(ico,titulo,texto,acoes){
+  return '<div class="empty"><div class="ei">'+ico+'</div><div class="et">'+titulo+'</div>'+(texto?'<div class="ed">'+texto+'</div>':'')
+    +(acoes&&acoes.length?'<div class="ea">'+acoes.map((a,i)=>'<button class="btn '+(i?'btn-g':'btn-p')+'" onclick="'+a[1]+'">'+a[0]+'</button>').join('')+'</div>':'')+'</div>';
+}
+
 // Tela escura (lembrada neste aparelho)
 function alternarTema(){
   const on=document.documentElement.classList.toggle('escuro');
@@ -2876,6 +2909,7 @@ function renderPipeline() {
     return `<div class="pipe-col" ondragover="allowDrop(event)" ondrop="drop(event, '${e}')">
         <div class="pipe-hdr"><span class="pt">${e}</span><span class="pc">${projs.length}</span></div>
         <div class="pipe-body">
+          ${projs.length?'':'<div style="text-align:center;padding:22px 8px;font-size:12px;color:var(--txts);opacity:.8">Nenhum cliente aqui.<br>Arraste um cartão para esta etapa.</div>'}
           ${projs.map(p=>`<div class="pcard" draggable="true" ondragstart="drag(event, ${p.id})" onclick="openDet(${p.id})">
               <div class="pcn">${p.cliente}</div>
               ${p.origemSistema==='terceiro'?'<div style="font-size:10.5px;font-weight:700;color:#8a6d00;background:#fff8e0;border-radius:5px;padding:2px 7px;display:inline-block;margin:3px 0">🔁 Só ampliação</div>':''}
@@ -2903,6 +2937,12 @@ function renderProjetos(){
   const q=(document.getElementById('f-proj')?.value||'').toLowerCase();
   const filtered=PROJETOS.filter(p=>(!q||(p.cliente||'').toLowerCase().includes(q)||(p.cpf||'').includes(q)||(p.uc||'').includes(q))&&(!etapaTabAtual||p.etapa===etapaTabAtual));
   const WPP='<svg width="13" height="13" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#25D366"/><path d="M23.5 8.5C21.5 6.5 18.9 5.4 16.1 5.4c-5.8 0-10.5 4.7-10.5 10.5 0 1.9.5 3.7 1.4 5.3L5.4 26.6l5.6-1.5c1.5.8 3.2 1.3 4.9 1.3h.1c5.8 0 10.5-4.7 10.5-10.5.1-2.8-1-5.4-3-7.4z" fill="white"/></svg>';
+  if(!filtered.length){
+    document.getElementById('b-projetos').innerHTML='<tr><td colspan="7" style="padding:0">'+(PROJETOS.length
+      ?_vazio('🔎','Nenhum projeto encontrado','Não há projetos '+(q?'com essa busca':'nesta etapa')+'.',[['Ver todos',"document.getElementById('f-proj').value='';setEtapaTab('')"]])
+      :_vazio('📁','Nenhum projeto ainda','Cadastre o primeiro cliente para acompanhar etapas, chamados e geração.',[['+ Novo projeto','openModalProj()']]))+'</td></tr>';
+    return;
+  }
   document.getElementById('b-projetos').innerHTML=filtered.map(p=>{
     const wppNum=(p.tel||'').replace(/[^0-9]/g,'');
     const wppLink=wppNum?'<a href="https://wa.me/'+wppNum+'" target="_blank" class="wpp-link" onclick="event.stopPropagation()">'+WPP+' '+p.tel+'</a>':'';
@@ -2913,6 +2953,12 @@ function renderProjetos(){
 function renderChamados() {
   const q = document.getElementById('f-cham').value.toLowerCase();
   const filtered = CHAMADOS.filter(c => (c.tipo||'').toLowerCase().includes(q) || (c.desc||'').toLowerCase().includes(q));
+  if(!filtered.length){
+    document.getElementById('b-chamados').innerHTML='<tr><td colspan="6" style="padding:0">'+(CHAMADOS.length
+      ?_vazio('🔎','Nenhum chamado com essa busca','Tente outra palavra ou limpe a busca.',[['Limpar busca',"document.getElementById('f-cham').value='';renderChamados()"]])
+      :_vazio('🛠','Nenhum chamado ainda','Quando um cliente tiver um problema ou precisar de manutenção, abra um chamado para acompanhar até resolver.',[['+ Abrir chamado','openModalChamado()']]))+'</td></tr>';
+    return;
+  }
   document.getElementById('b-chamados').innerHTML = filtered.map(c => {
     const p = PROJETOS.find(x=>x.id===c.projetoId);
     return `<tr><td>${fmt_data(c.data)}</td><td>${p?.cliente || c.clienteAvulso || 'Avulso'}</td><td>${c.tipo}</td><td>${c.prioridade}</td><td>${c.status}</td><td><button class="bi e" onclick="editChamado(${c.id})">✎</button></td></tr>`;
@@ -2923,7 +2969,7 @@ function renderLeituras() {
   const sorted = [...LEITURAS].sort((a,b) => (b.mes||'').localeCompare(a.mes||''));
   const cont = document.getElementById('b-leituras');
   if (!cont) return;
-  if (!sorted.length) { cont.innerHTML = '<div class="empty">Nenhuma leitura registrada.</div>'; return; }
+  if (!sorted.length) { cont.innerHTML = _vazio('⚡','Nenhuma leitura registrada','Registre a leitura mensal do cliente para acompanhar geração e consumo.',[['+ Registrar leitura','openModalLeitura()']]); return; }
 
   cont.innerHTML = sorted.map(l => {
     const p = PROJETOS.find(x => x.id === l.projetoId);
@@ -4917,7 +4963,7 @@ function renderOrcamentosWallbox(){
   }
   if(filtroStatus) lista=lista.filter(o=>o.status===filtroStatus);
   if(!lista.length){
-    el.innerHTML='<div style="text-align:center;padding:32px;color:var(--txts);font-size:13px">Nenhum orçamento encontrado</div>';
+    el.innerHTML=_vazio('📄','Nenhuma proposta encontrada','Ainda não há propostas '+((document.getElementById('orc-busca')?.value||filtroStatus)?'com esse filtro.':'geradas.'),[['✏️ Criar proposta',"_editandoOrcamentoId=null;_numeroPropostaAtual=null;_dataPropostaAtual=null;go('propostas')"]]);
     return;
   }
   const COR_STATUS={'Enviada':'#2E3486','Aprovada':'#1D9E75','Recusada':'#e74c3c','Em negociação':'#f39c12'};
@@ -5742,7 +5788,7 @@ function renderOrcamentos(){
   const busca=(document.getElementById('orc-busca')?.value||'').trim().toLowerCase();
   if(busca) lista=lista.filter(o=>(o.nome||'').toLowerCase().includes(busca));
   if(!lista.length){
-    el.innerHTML='<div style="text-align:center;padding:32px;color:var(--txts);font-size:13px">Nenhum orçamento encontrado</div>';
+    el.innerHTML=_vazio('🔌','Nenhum orçamento encontrado','Ainda não há orçamentos de Wallbox com esse filtro.',[['✏️ Novo orçamento',"go('wallbox')"]]);
     return;
   }
   const COR_STATUS={'Enviada':'#2E3486','Aprovada':'#1D9E75','Recusada':'#e74c3c','Em negociação':'#f39c12'};
@@ -6670,8 +6716,9 @@ function renderAgenda() {
   const listaEl = document.getElementById('agenda-lista');
   if (!listaEl) return;
   if (!lista.length) {
-    const msg = _agendaTab === 'ativas' ? 'Nenhuma visita agendada.' : 'Nenhuma visita no histórico ainda.';
-    listaEl.innerHTML = `<div style="text-align:center;padding:40px;color:var(--txts);font-size:14px">${msg}</div>`;
+    listaEl.innerHTML = _agendaTab === 'ativas'
+      ? _vazio('📅','Nada agendado','Agende uma visita, reunião ou instalação para aparecer aqui e nos avisos da equipe.',[['+ Nova visita','openModalVisita()'],['🔨 Agendar instalação',"openModalVisita(null,'Instalação')"]])
+      : _vazio('📁','Histórico vazio','As visitas marcadas como feitas ou canceladas aparecem aqui.',[]);
     return;
   }
 
