@@ -1091,6 +1091,9 @@ tr:hover td{background:#f8f9fd}
     <div class="ni" onclick="go('chamados');toggleMenu(false)">
       <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 005 5L21 13l-8 8-4-4 8-8zM3 21l5-5"/></svg></div><span>Chamados</span>
     </div>
+    <div class="ni" onclick="go('protocolos');toggleMenu(false)">
+      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg></div><span>Protocolos</span><span id="badge-protocolos" style="display:none;margin-left:auto;background:#D85A30;color:#fff;border-radius:10px;padding:1px 7px;font-size:10.5px;font-weight:600"></span>
+    </div>
     <div class="nav-sec">Acompanhar</div>
     <div class="ni" onclick="go('monitoramento');toggleMenu(false)">
       <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><span>Monitoramento</span><span id="badge-monitor" style="display:none;margin-left:auto;background:#D85A30;color:#fff;border-radius:10px;padding:1px 7px;font-size:10.5px;font-weight:600"></span>
@@ -1333,6 +1336,21 @@ tr:hover td{background:#f8f9fd}
     </div>
 
     <!-- LEITURAS -->
+    <div id="page-protocolos" class="page">
+      <div class="ph" style="margin-bottom:14px;gap:10px;flex-wrap:wrap">
+        <div><h1 style="font-size:20px;font-weight:700">Protocolos da concessionária</h1><div style="font-size:12.5px;color:var(--txts);margin-top:2px">Pedidos feitos à Equatorial (ou outra): número, prazo e andamento de cada cliente.</div></div>
+        <button class="btn btn-p" onclick="openProtocolo()">+ Novo protocolo</button>
+      </div>
+      <div id="prot-resumo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <input id="prot-busca" type="text" placeholder="Buscar cliente ou nº do protocolo…" oninput="renderProtocolos()" style="flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--cz2);border-radius:9px;font-size:13.5px;background:var(--br);color:var(--tx)">
+        <select id="prot-filtro" onchange="renderProtocolos()" style="padding:9px 12px;border:1px solid var(--cz2);border-radius:9px;font-size:13.5px;background:var(--br);color:var(--tx)">
+          <option value="abertos">Em aberto</option><option value="vencidos">Vencidos</option><option value="">Todos</option><option value="Concluído">Concluídos</option>
+        </select>
+      </div>
+      <div id="prot-lista"></div>
+    </div>
+
     <div id="page-leituras" class="page">
       <!-- Agenda de Leituras -->
       <div style="margin-bottom:24px">
@@ -1961,6 +1979,27 @@ tr:hover td{background:#f8f9fd}
 </div>
 
 <!-- MODAL AMPLIAÇÃO -->
+<div class="mo" id="mo-protocolo">
+  <div class="mbox" style="max-width:520px">
+    <div class="mhdr"><span id="prot-titulo">Novo protocolo</span><button class="mcls" onclick="closeMo('mo-protocolo')">✕</button></div>
+    <div style="padding:20px;display:flex;flex-direction:column;gap:13px;overflow-y:auto;max-height:calc(90vh - 60px)">
+      <div class="fgrp"><label>Cliente</label><select id="prot-cli" style="width:100%;box-sizing:border-box"></select></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+        <div class="fgrp"><label>Tipo de pedido</label><select id="prot-tipo" style="width:100%;box-sizing:border-box"><option>Solicitação de acesso</option><option>Parecer de acesso</option><option>Vistoria</option><option>Troca de medidor / ligação</option><option>Aumento de carga</option><option>Outro</option></select></div>
+        <div class="fgrp"><label>Nº do protocolo</label><input id="prot-num" type="text" placeholder="Ex: 2026123456" style="width:100%;box-sizing:border-box"></div>
+        <div class="fgrp"><label>Data do pedido</label><input id="prot-data" type="date" style="width:100%;box-sizing:border-box"></div>
+        <div class="fgrp"><label>Prazo da concessionária</label><input id="prot-prazo" type="date" style="width:100%;box-sizing:border-box"></div>
+        <div class="fgrp"><label>Situação</label><select id="prot-status" style="width:100%;box-sizing:border-box"><option>Aberto</option><option>Em análise</option><option>Pendência</option><option>Aprovado</option><option>Concluído</option></select></div>
+      </div>
+      <div class="fgrp"><label>Observações</label><textarea id="prot-obs" rows="3" placeholder="Ex: pediram documento X; retorno por e-mail" style="width:100%;box-sizing:border-box"></textarea></div>
+      <div style="display:flex;gap:8px;justify-content:space-between;margin-top:4px">
+        <button class="btn btn-g" id="prot-del" onclick="excluirProtocolo()" style="display:none;color:#D85A30">Excluir</button>
+        <div style="display:flex;gap:8px;margin-left:auto"><button class="btn btn-g" onclick="closeMo('mo-protocolo')">Cancelar</button><button class="btn btn-p" onclick="salvarProtocolo()">Salvar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="mo" id="mo-ampliacao">
   <div class="mbox" style="max-width:500px">
     <div class="mhdr"><span>➕ Registrar ampliação</span><button class="mcls" onclick="closeMo('mo-ampliacao')">✕</button></div>
@@ -2529,6 +2568,7 @@ function initFirebaseListeners() {
     PROJETOS = snap.docs.map(d => d.data());
     PROJETOS.sort((a, b) => (a.id || 0) - (b.id || 0));
     renderProjetos(); renderDash(); renderPipeline();
+    protBadge(); if(document.getElementById('page-protocolos')?.classList.contains('on')) renderProtocolos();
     _monAtualizar();
     if(document.getElementById('page-mapa')?.classList.contains('on')) renderMapa();
     if(AGENDA_LEITURAS.length) sincronizarBeneficiarias();
@@ -2577,7 +2617,7 @@ function go(p) {
   document.querySelectorAll('.ni').forEach(x => x.classList.remove('on'));
   document.getElementById('page-' + p)?.classList.add('on');
   window.scrollTo(0,0);
-  const titles = {procuracoes:'Procurações',dash:'Dashboard',pipeline:'Pipeline',projetos:'Projetos',chamados:'Chamados',leituras:'Leituras',mapa:'Mapa de Clientes',propostas:'Propostas',wallbox:'Orçamento Wallbox',historico:'Histórico',historicoWallbox:'Histórico Wallbox',agenda:'Agenda',monitoramento:'Monitoramento',relatorio:'Relatório Diário',contratos:'Contratos'};
+  const titles = {procuracoes:'Procurações',dash:'Dashboard',pipeline:'Pipeline',projetos:'Projetos',chamados:'Chamados',leituras:'Leituras',mapa:'Mapa de Clientes',propostas:'Propostas',wallbox:'Orçamento Wallbox',historico:'Histórico',historicoWallbox:'Histórico Wallbox',agenda:'Agenda',monitoramento:'Monitoramento',relatorio:'Relatório Diário',contratos:'Contratos',protocolos:'Protocolos'};
   document.getElementById('tb-title').textContent = titles[p]||p;
   // Destacar item ativo na sidebar
   document.querySelectorAll('.ni').forEach(n => {
@@ -2606,6 +2646,7 @@ function go(p) {
   if(p==='historicoWallbox') renderOrcamentosWallbox();
   if(p==='contratos') renderContratos();
   if(p==='procuracoes') renderProcuracoes();
+  if(p==='protocolos') renderProtocolos();
   atualizarBtnNovo(p);
 }
 
@@ -2853,6 +2894,11 @@ function renderPendencias(){
           <div style="font-size:12px;font-weight:600;overflow-wrap:break-word">${p.cliente||'—'}</div>
           <div style="font-size:11px;color:#888;overflow-wrap:break-word">${p.etapa} há ${p._dias} dias</div>
         </div>`, "go('projetos')")
+    + (()=>{ const v=_protTodos().filter(x=>_protVencido(x.r)).sort((a,b)=>a.r.prazo.localeCompare(b.r.prazo)); return (_protTodos().length||v.length)?painel('Protocolos Vencidos','', v, '#8b5cf6', '#f3eeff',
+      x=>`<div style="padding:5px 0;border-bottom:1px solid #f0efe8;cursor:pointer;min-width:0" onclick="go('protocolos')">
+          <div style="font-size:12px;font-weight:600;overflow-wrap:break-word">${escHtml(x.p.cliente||'—')}</div>
+          <div style="font-size:11px;color:#888;overflow-wrap:break-word">${escHtml(x.r.tipo||'Protocolo')} · prazo ${fmt_data(x.r.prazo)}</div>
+        </div>`, "go('protocolos')"):''; })()
     + (usinasProb ? painel('Usinas com Problema','', usinasProb, '#6b7088', '#f0f4ff',
       u=>`<div style="padding:5px 0;border-bottom:1px solid #f0efe8;cursor:pointer;min-width:0" onclick="go('monitoramento');monHist('${escHtml(u.u.apikey)}',true)">
           <div style="font-size:12px;font-weight:600;overflow-wrap:break-word">${escHtml(u.nome)}</div>
@@ -3328,6 +3374,81 @@ function ultimaEdicaoHtml(o){
 // AMPLIAÇÃO DO SISTEMA (mais placas, com ou sem inversor novo)
 // ══════════════════════════════════════════
 let _ampProjId=null;
+
+// ══════════════════════════════════════════
+// PROTOCOLOS DA CONCESSIONÁRIA (guardados dentro de cada projeto: p.protocolos)
+// ══════════════════════════════════════════
+let _protEdit=null;
+const PROT_FECHADOS=['Aprovado','Concluído'];
+function _protTodos(){
+  const l=[]; PROJETOS.forEach(p=>(p.protocolos||[]).forEach(r=>l.push({p,r})));
+  return l;
+}
+function _protVencido(r){ return !PROT_FECHADOS.includes(r.status)&&r.prazo&&r.prazo<hojeLocal(); }
+function protBadge(){
+  const b=document.getElementById('badge-protocolos'); if(!b) return;
+  const n=_protTodos().filter(x=>_protVencido(x.r)).length;
+  b.style.display=n?'':'none'; b.textContent=n;
+}
+function renderProtocolos(){
+  const lista=document.getElementById('prot-lista'); if(!lista) return;
+  protBadge();
+  const todos=_protTodos(), h=hojeLocal();
+  const abertos=todos.filter(x=>!PROT_FECHADOS.includes(x.r.status)), venc=todos.filter(x=>_protVencido(x.r)), pend=todos.filter(x=>x.r.status==='Pendência');
+  const card=(n,l,c)=>`<div class="kpi" style="border-left-color:${c}"><div class="kl">${l}</div><div class="kv">${n}</div></div>`;
+  document.getElementById('prot-resumo').innerHTML=card(abertos.length,'Em aberto','#2E3486')+card(venc.length,'Prazo vencido','#D85A30')+card(pend.length,'Com pendência','#e0a500')+card(todos.length-abertos.length,'Aprovados / concluídos','#1D9E75');
+  const q=(document.getElementById('prot-busca').value||'').trim().toLowerCase(), fl=document.getElementById('prot-filtro').value;
+  let ls=todos.filter(x=>{
+    if(fl==='abertos'&&PROT_FECHADOS.includes(x.r.status)) return false;
+    if(fl==='vencidos'&&!_protVencido(x.r)) return false;
+    if(fl&&fl!=='abertos'&&fl!=='vencidos'&&x.r.status!==fl) return false;
+    return !q||(x.p.cliente||'').toLowerCase().includes(q)||String(x.r.numero||'').toLowerCase().includes(q);
+  });
+  ls.sort((a,b)=>(a.r.prazo||'9999').localeCompare(b.r.prazo||'9999'));
+  if(!ls.length){ lista.innerHTML=typeof _vazio==='function'?_vazio('📄',todos.length?'Nada neste filtro':'Nenhum protocolo ainda','Cadastre os pedidos feitos à concessionária para acompanhar prazos e andamento.',todos.length?'':'<button class="btn btn-p" onclick="openProtocolo()">+ Novo protocolo</button>'):'<div style="padding:30px;text-align:center;color:var(--txts)">Nenhum protocolo.</div>'; return; }
+  const COR={'Aberto':'#2E3486','Em análise':'#3b82f6','Pendência':'#B8860B','Aprovado':'#1D9E75','Concluído':'#1D9E75'};
+  lista.innerHTML=ls.map(({p,r})=>{
+    const v=_protVencido(r), dias=r.prazo?Math.round((new Date(r.prazo+'T12:00')-new Date(h+'T12:00'))/86400000):null;
+    const prz=r.prazo?(PROT_FECHADOS.includes(r.status)?'prazo '+fmt_data(r.prazo):v?`<b style="color:#D85A30">vencido há ${-dias} dia${dias===-1?'':'s'}</b>`:dias===0?'<b style="color:#B8860B">vence hoje</b>':`prazo ${fmt_data(r.prazo)} (${dias} dia${dias===1?'':'s'})`):'sem prazo';
+    return `<div class="card" style="margin-bottom:10px;padding:14px 16px;border-left:4px solid ${v?'#D85A30':COR[r.status]||'#2E3486'};cursor:pointer" onclick="openProtocolo('${p.id}','${r.id}')">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+        <div style="min-width:0"><div style="font-size:14px;font-weight:700;overflow-wrap:anywhere">${escHtml(p.cliente||'#'+p.id)}</div>
+          <div style="font-size:12.5px;color:var(--txts);margin-top:2px">${escHtml(r.tipo||'Protocolo')}${r.numero?' · nº <b>'+escHtml(r.numero)+'</b>':''}${r.data?' · pedido em '+fmt_data(r.data):''}</div></div>
+        <div style="text-align:right"><span style="background:${COR[r.status]||'#2E3486'};color:#fff;border-radius:12px;padding:2px 10px;font-size:11px;font-weight:700">${escHtml(r.status||'Aberto')}</span><div style="font-size:12px;margin-top:4px">${prz}</div></div>
+      </div>${r.obs?`<div style="font-size:12px;color:var(--txts);margin-top:6px;overflow-wrap:anywhere">${escHtml(r.obs)}</div>`:''}</div>`;
+  }).join('');
+}
+function openProtocolo(pid,rid,preCli){
+  const sel=document.getElementById('prot-cli');
+  sel.innerHTML='<option value="">Selecione o cliente…</option>'+[...PROJETOS].sort((a,b)=>(a.cliente||'').localeCompare(b.cliente||'')).map(p=>`<option value="${p.id}">${escHtml(p.cliente||'#'+p.id)}</option>`).join('');
+  _protEdit=null;
+  let r={tipo:'Solicitação de acesso',numero:'',data:hojeLocal(),prazo:'',status:'Aberto',obs:''};
+  if(pid&&rid){ const p=PROJETOS.find(x=>String(x.id)===String(pid)); const f=(p?.protocolos||[]).find(x=>x.id===rid); if(f){r=f;_protEdit={pid:p.id,rid};} }
+  sel.value=_protEdit?_protEdit.pid:(preCli||''); sel.disabled=!!_protEdit;
+  document.getElementById('prot-tipo').value=r.tipo||'Outro'; document.getElementById('prot-num').value=r.numero||'';
+  document.getElementById('prot-data').value=r.data||''; document.getElementById('prot-prazo').value=r.prazo||'';
+  document.getElementById('prot-status').value=r.status||'Aberto'; document.getElementById('prot-obs').value=r.obs||'';
+  document.getElementById('prot-titulo').textContent=_protEdit?'Editar protocolo':'Novo protocolo';
+  document.getElementById('prot-del').style.display=_protEdit?'':'none';
+  document.getElementById('mo-protocolo').classList.add('open');
+}
+async function salvarProtocolo(){
+  const pid=_protEdit?_protEdit.pid:document.getElementById('prot-cli').value;
+  const p=PROJETOS.find(x=>String(x.id)===String(pid)); if(!p){ toast('Escolha o cliente.','er'); return; }
+  const num=document.getElementById('prot-num').value.trim();
+  const reg={id:_protEdit?_protEdit.rid:'pr'+Date.now().toString(36), tipo:document.getElementById('prot-tipo').value, numero:num, data:document.getElementById('prot-data').value, prazo:document.getElementById('prot-prazo').value, status:document.getElementById('prot-status').value, obs:document.getElementById('prot-obs').value.trim()};
+  if(!num&&!reg.data){ toast('Informe o número ou a data do pedido.','er'); return; }
+  const l=[...(p.protocolos||[])]; const i=l.findIndex(x=>x.id===reg.id); if(i>=0) l[i]=reg; else l.push(reg);
+  p.protocolos=l;
+  try{ await fbWrite('projetos',p.id,p); toast('✅ Protocolo salvo','ok'); closeMo('mo-protocolo'); renderProtocolos(); }catch(e){}
+}
+async function excluirProtocolo(){
+  if(!_protEdit||!confirm('Excluir este protocolo?')) return;
+  const p=PROJETOS.find(x=>String(x.id)===String(_protEdit.pid)); if(!p) return;
+  p.protocolos=(p.protocolos||[]).filter(x=>x.id!==_protEdit.rid);
+  try{ await fbWrite('projetos',p.id,p); toast('Protocolo excluído','ok'); closeMo('mo-protocolo'); renderProtocolos(); }catch(e){}
+}
+
 function ampliacoesHtml(p){
   const l=p.ampliacoes||[]; if(!l.length) return '';
   return l.map(a=>'<div class="det-row"><span>➕ Ampliação '+fmt_data(a.data)+'</span><span style="text-align:right;font-size:12px">'+a.qtd+'x '+a.wp+'Wp (+'+(+a.kwpAdd).toFixed(2)+' kWp)'+(a.tipo==='placas+inversor'?'<br>+ inversor '+(a.inversor?.qtd>1?a.inversor.qtd+'x ':'')+(a.inversor?.marca||'')+(a.inversor?.pot?' '+a.inversor.pot+' kW':''):'')+'</span></div>').join('');
@@ -3921,7 +4042,7 @@ function saveProjeto(){
     etapa:g('p-etapa'), etapaDesde:(()=>{const o=editProjId?PROJETOS.find(x=>x.id===editProjId):null; return (o&&o.etapa===g('p-etapa'))?(o.etapaDesde||''):hojeLocal();})(), possuiBeneficiario:g('p-ben'),
     kwp:parseFloat(g('p-kwp'))||0, valor:parseFloat(g('p-val'))||0,
     geracaoMensalEstimada:parseFloat(g('p-ger-mensal'))||0,
-    montador:g('p-mont'), tensao:g('p-tensao'), origemSistema:g('p-origem'), ampliacoes:(editProjId?(PROJETOS.find(x=>x.id===editProjId)?.ampliacoes||[]):[]), solplanetApikey:g('p-solplanet'),
+    montador:g('p-mont'), tensao:g('p-tensao'), origemSistema:g('p-origem'), ampliacoes:(editProjId?(PROJETOS.find(x=>x.id===editProjId)?.ampliacoes||[]):[]), protocolos:(editProjId?(PROJETOS.find(x=>x.id===editProjId)?.protocolos||[]):[]), solplanetApikey:g('p-solplanet'),
     protMedidor:g('p-prot-med'), protCaDisj:g('p-prot-ca-disj'), protCaDps:g('p-prot-ca-dps'),
     dataInicio:g('p-dini'), dataLigacao:g('p-dlig'), obs:g('p-obs'),
     end:g('p-end'), lat:g('p-lat'), lng:g('p-lng'), cep:g('p-cep'),
