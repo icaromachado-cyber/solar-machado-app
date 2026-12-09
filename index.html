@@ -618,6 +618,9 @@ html.escuro [style*="color: rgb(136, 136, 136)" i]:not(#prop-card):not(#prop-car
   .main{padding-bottom:74px}
   .toast{bottom:84px}
 }
+.det-tabs{display:flex;overflow-x:auto;max-width:100%;margin-bottom:14px}
+.det-tabs button{white-space:nowrap;flex:1;padding:7px 9px;font-size:12.5px}
+.det-tabs{scrollbar-width:none}.det-tabs::-webkit-scrollbar{display:none}
 </style>
 
 <style id="sm-redesign">
@@ -2814,6 +2817,36 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Escape'&&document.getElementById('busca-geral')?.style.display==='flex'){ fecharBusca(); }
 });
 
+
+// Tela do cliente em abas (Dados · Sistema · Geração · Chamados)
+let _detAbaAtual='dados', _detAbaProj=null;
+function _detAbas(pid){
+  const c=document.getElementById('det-content'); if(!c) return;
+  const G={dados:[],sistema:[],mon:[],cham:[]}, resto=[];
+  [...c.children].forEach(el=>{
+    if(!el.classList||!el.classList.contains('det-sec')){ resto.push(el); return; }
+    const t=(el.querySelector('.det-sec-ttl')||{}).textContent||'';
+    if(/Sistema Fotovoltaico|Prote/.test(t)) G.sistema.push(el);
+    else if(/Geração real/.test(t)) G.mon.push(el);
+    else if(/Chamados/.test(t)) G.cham.push(el);
+    else G.dados.push(el);
+  });
+  const m=/\((\d+)\)/.exec(G.cham[0]?((G.cham[0].querySelector('.det-sec-ttl')||{}).textContent||''):'');
+  const defs=[['dados','👤 Dados'],['sistema','⚡ Sistema'],['mon','☀️ Geração'],['cham','🛠 Chamados'+(m&&m[1]!=='0'?' ('+m[1]+')':'')]].filter(d=>G[d[0]].length);
+  if(_detAbaProj!==pid||!G[_detAbaAtual].length){ _detAbaAtual='dados'; _detAbaProj=pid; }
+  const bar=document.createElement('div'); bar.className='seg-tabs det-tabs';
+  bar.innerHTML=defs.map(d=>'<button data-k="'+d[0]+'" onclick="detAba(\''+d[0]+'\')">'+d[1]+'</button>').join('');
+  c.innerHTML=''; c.appendChild(bar);
+  defs.forEach(d=>{ const pane=document.createElement('div'); pane.className='det-pane'; pane.dataset.k=d[0]; G[d[0]].forEach(e=>pane.appendChild(e)); c.appendChild(pane); });
+  resto.forEach(e=>c.appendChild(e));
+  detAba(_detAbaAtual);
+}
+function detAba(k){
+  _detAbaAtual=k;
+  document.querySelectorAll('#det-content .det-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  document.querySelectorAll('#det-content .det-pane').forEach(p=>{p.style.display=p.dataset.k===k?'':'none';});
+}
+
 // Tela escura (lembrada neste aparelho)
 function alternarTema(){
   const on=document.documentElement.classList.toggle('escuro');
@@ -3058,6 +3091,7 @@ function openDet(id){
     +'</div>'
     +'<button onclick="openAmpliacao('+p.id+')" style="width:100%;margin-top:8px;background:#fff8e0;border:1.5px solid #f0dfa0;color:#8a6d00;padding:9px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600">➕ Registrar ampliação</button>'
     +(isAdmin?'<button onclick="excluirProjeto('+p.id+')" style="width:100%;margin-top:8px;background:#fdf0ec;border:1.5px solid #f5b8a0;color:#D85A30;padding:9px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600">🗑 Excluir Projeto</button>':'');
+  _detAbas(p.id);
   document.getElementById('det-panel').classList.add('open');
   document.getElementById('det-backdrop').classList.add('on');
 }
