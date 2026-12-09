@@ -5229,7 +5229,30 @@ function renderOrcamentos(){
 }
 async function atualizarStatusOrc(id,status){
   try{await db.collection('orcamentos').doc(id).update({status});toast('Status atualizado','ok');}
-  catch(e){toast('Erro ao atualizar','er');}
+  catch(e){toast('Erro ao atualizar','er');return;}
+  if(status==='Aprovada') await _criarProjetoDaProposta(id);
+}
+// Proposta aprovada no Histórico → vira projeto no Pipeline (etapa Visita Técnica), sem duplicar
+async function _criarProjetoDaProposta(id){
+  const o=(typeof ORCAMENTOS!=='undefined'?ORCAMENTOS:[]).find(x=>x.id===id); if(!o) return;
+  if(o.projetoId||PROJETOS.some(p=>p.orcamentoId===id)){ toast('Esta proposta já está no Pipeline.','ok'); return; }
+  const nome=o.nome||'Cliente';
+  if(!confirm('Proposta aprovada! Criar o projeto de "'+nome+'" no Pipeline (etapa Visita Técnica)?'+(o.ampliacao?'\n\nObs.: é uma proposta de AMPLIAÇÃO. Se o cliente já tem projeto cadastrado, cancele e use "➕ Registrar ampliação" nele.':''))) return;
+  const qtd=o.modulos||0, wp=o.wpMod||0, kwp=Math.round(qtd*wp/10)/100;
+  const pid=_proxProjId();
+  const proj={
+    id:pid, cliente:nome, nome, tel:o.telefone||'', etapa:'Visita Técnica', possuiBeneficiario:'Não',
+    kwp, valor:o.valor||0, geracaoMensalEstimada:o.geracao||0,
+    modulos_list:qtd?[{marca:'',qtd,wp}]:[], inversores_list:o.inversor?[{marca:o.inversor,pot:o.potInv||'',qtd:o.qtdInversores||1}]:[],
+    modulos:qtd, wpMod:wp, inversor:o.inversor||'', potInv:(o.potInv||0)*(o.qtdInversores||1),
+    dataInicio:hojeLocal(), obs:'Criado da proposta'+(o.numero?' Nº '+o.numero:'')+(o.cidade?' · '+o.cidade:'')+(o.ampliacao?' · AMPLIAÇÃO':''),
+    orcamentoId:id, ampliacoes:[]
+  };
+  try{
+    await fbWrite('projetos',pid,proj);
+    await db.collection('orcamentos').doc(id).update({projetoId:pid});
+    toast('✅ Projeto #'+pid+' criado no Pipeline','ok');
+  }catch(e){}
 }
 async function deletarOrc(id){
   if(!confirm('Deletar este orçamento?'))return;
