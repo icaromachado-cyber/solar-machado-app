@@ -588,9 +588,7 @@ html.escuro [style*="background:#fff1e6" i]:not(#prop-card):not(#prop-card *):no
 html.escuro [style*="background: rgb(240, 239, 232)" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),html.escuro [style*="background: rgb(247, 246, 241)" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *),html.escuro [style*="background: rgb(237, 236, 229)" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){background:#20254a!important}
 html.escuro [style*="background: rgb(255, 255, 255)" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){background:var(--br)!important}
 html.escuro [style*="color: rgb(136, 136, 136)" i]:not(#prop-card):not(#prop-card *):not(#wb-card):not(#wb-card *):not(#login-screen):not(#login-screen *){color:#8e94b8!important}
-html.escuro #dash-mon .kv{font-size:clamp(18px,2vw,26px)}
 /* botão do tema */
-#dash-mon .kv{font-size:clamp(18px,2vw,26px)}
 #btn-tema{width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.7);border-radius:6px;padding:6px;cursor:pointer;font-size:11px;margin-bottom:6px}
 #btn-tema:hover{background:rgba(255,255,255,.14)}
 </style>
@@ -1015,13 +1013,6 @@ tr:hover td{background:#f8f9fd}
     <div class="ni" onclick="go('historicoWallbox');toggleMenu(false)">
       <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11a1 1 0 01-1 1H5a1 1 0 01-1-1zM4 8l2-4h12l2 4M10 12h4"/></svg></div><span>Histórico</span>
     </div>
-    <div class="nav-sec">Jurídico</div>
-    <div class="ni" onclick="go('contratos');toggleMenu(false)">
-      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h11v15a3 3 0 01-3 3H6a3 3 0 003-3V6a3 3 0 00-2-3zM11 8h4M11 12h4"/></svg></div><span>Contratos</span>
-    </div>
-    <div class="ni" onclick="go('procuracoes');toggleMenu(false)">
-      <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19.5 7.5a2.1 2.1 0 00-3-3L5 16zM14 6l4 4"/></svg></div><span>Procurações</span>
-    </div>
   </nav>
   <div class="sb-foot">
     <div id="fb-status" style="font-size:9.5px;margin-bottom:6px;color:rgba(255,255,255,.3)">⚪ Conectando…</div>
@@ -1060,12 +1051,7 @@ tr:hover td{background:#f8f9fd}
 
       <div class="card" style="margin-bottom:22px">
         <div class="ph" style="margin-bottom:12px"><h2>Precisa de Atenção</h2></div>
-        <div id="dash-pendencias" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px"></div>
-      </div>
-
-      <div class="card" id="dash-mon-card" style="margin-bottom:22px;display:none">
-        <div class="ph" style="margin-bottom:12px"><h2>☀️ Monitoramento das usinas</h2><button class="btn btn-g" onclick="go('monitoramento')">Ver tudo →</button></div>
-        <div id="dash-mon"></div>
+        <div id="dash-pendencias" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px"></div>
       </div>
 
       <div class="charts-row">
@@ -1093,7 +1079,7 @@ tr:hover td{background:#f8f9fd}
 
         <div class="card">
           <div class="ph">
-            <h2>Monitoramento de Sistema</h2>
+            <h2>Portais dos Inversores</h2>
             <button class="btn btn-g" onclick="toggleFormMonitoramento()">+ Adicionar</button>
           </div>
           <div id="monitoramento-form" style="display:none;margin-bottom:14px;padding:12px;background:#faf9f5;border:1px solid #e4e3dc;border-radius:8px">
@@ -2597,7 +2583,6 @@ function renderDash() {
   renderCharts();
   renderDashChamadosEquipe(window._nomeUsuarioLogado);
   renderDashLeiturasSemana();
-  renderDashMonitor();
 }
 
 function renderPendencias(){
@@ -2622,6 +2607,17 @@ function renderPendencias(){
     return dias>60;
   }).map(p=>({...p, _dias:Math.round((hoje-new Date(p.dataInicio))/86400000)}))
     .sort((a,b)=>b._dias-a._dias);
+
+  // 4) Usinas com problema (Monitoramento) — só aparece quando já há usinas sincronizadas
+  let usinasProb=null;
+  try{
+    const todas=Object.values(SOLPLANET||{});
+    if(todas.length){
+      _monCalcMed(); const cr=_monCruzar();
+      usinasProb=todas.filter(u=>cr.ligadas[u.apikey]||!MON_OCULTAS.has(u.apikey)).map(u=>({u,i:_monInfo(u,cr)})).filter(x=>x.i.prob)
+        .sort((a,b)=>a.i.ordem-b.i.ordem).map(x=>({u:x.u,nome:x.i.p?.cliente||x.u.nome||x.u.apikey,motivo:_monMotivos(x.u,x.i).join(' · ')}));
+    }
+  }catch(e){ usinasProb=null; }
 
   function painel(titulo, icone, itens, cor, bg, renderItem, aoClicarVerTodos){
     const corpo=itens.length
@@ -2655,7 +2651,12 @@ function renderPendencias(){
       p=>`<div style="padding:5px 0;border-bottom:1px solid #f0efe8;cursor:pointer;min-width:0" onclick="go('projetos')">
           <div style="font-size:12px;font-weight:600;overflow-wrap:break-word">${p.cliente||'—'}</div>
           <div style="font-size:11px;color:#888;overflow-wrap:break-word">${p.etapa} há ${p._dias} dias</div>
-        </div>`, "go('projetos')");
+        </div>`, "go('projetos')")
+    + (usinasProb ? painel('Usinas com Problema','', usinasProb, '#6b7088', '#f0f4ff',
+      u=>`<div style="padding:5px 0;border-bottom:1px solid #f0efe8;cursor:pointer;min-width:0" onclick="go('monitoramento');monHist('${escHtml(u.u.apikey)}',true)">
+          <div style="font-size:12px;font-weight:600;overflow-wrap:break-word">${escHtml(u.nome)}</div>
+          <div style="font-size:11px;color:#888;overflow-wrap:break-word">${escHtml(u.motivo)}</div>
+        </div>`, "go('monitoramento')") : '');
 }
 
 function renderCharts() {
@@ -2709,37 +2710,6 @@ function alternarTema(){
 function _rotuloTema(){ const b=document.getElementById('btn-tema'); if(b) b.textContent=document.documentElement.classList.contains('escuro')?'☀️ Tela clara':'🌙 Tela escura'; }
 window.addEventListener('load',_rotuloTema);
 
-// Resumo do Monitoramento no Dashboard
-function renderDashMonitor(){
-  const card=document.getElementById('dash-mon-card'), el=document.getElementById('dash-mon'); if(!card||!el) return;
-  const todas=Object.values(SOLPLANET||{});
-  if(!todas.length){ card.style.display='none'; return; }
-  _monCalcMed(); const cr=_monCruzar();
-  const us=todas.filter(u=>cr.ligadas[u.apikey]||!MON_OCULTAS.has(u.apikey));
-  const info={}; us.forEach(u=>{info[u.apikey]=_monInfo(u,cr);});
-  const prob=us.filter(u=>info[u.apikey].prob).sort((a,b)=>info[a.apikey].ordem-info[b.apikey].ordem);
-  const hoje=us.reduce((s,u)=>s+(+u.hojeKwh||0),0);
-  const mk=hojeLocal().slice(0,7), mes=us.reduce((s,u)=>s+(+(u.meses&&u.meses[mk])||0),0);
-  const atu=us.map(u=>u.atualizadoEm).filter(Boolean).sort().pop();
-  const kp=(cls,l,v,sub)=>'<div class="kpi '+cls+'"><div class="kl">'+l+'</div><div class="kv">'+v+'</div>'+(sub?'<div class="ks">'+sub+'</div>':'')+'</div>';
-  const COR={erro:'#D85A30',offline:'#6b7088',alerta:'#f59e0b'}, ROT={erro:'Erro',offline:'Offline',alerta:'Alerta'};
-  const linhas=prob.slice(0,5).map(u=>{
-    const i=info[u.apikey], nome=i.p?.cliente||u.nome||u.apikey, cor=COR[u.status]||'#f59e0b';
-    return '<div onclick="go(\'monitoramento\');monHist(\''+escHtml(u.apikey)+'\',true)" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--cz);cursor:pointer;flex-wrap:wrap">'
-      +'<span style="background:'+cor+'22;color:'+cor+';border-radius:5px;padding:2px 8px;font-size:10.5px;font-weight:700;min-width:54px;text-align:center">'+(ROT[u.status]||'Atenção')+'</span>'
-      +'<div style="flex:1;min-width:160px"><div style="font-size:13px;font-weight:600">'+escHtml(nome)+'</div><div style="font-size:11.5px;color:var(--txts)">'+escHtml(_monMotivos(u,i).join(' · '))+'</div></div></div>';
-  }).join('');
-  card.style.display='';
-  el.innerHTML='<div class="kpi-grid" style="margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'
-    +kp('kpi-ib','Usinas',us.length)
-    +kp('kpi-ig','Funcionando',us.length-prob.length)
-    +kp(prob.length?'kpi-ir':'kpi-ig','Precisam de atenção',prob.length)
-    +kp('kpi-ib','Geração hoje',_monNf(hoje)+' kWh')
-    +kp('kpi-ib','Geração no mês',_monNf(mes)+' kWh')+'</div>'
-    +(prob.length?linhas+(prob.length>5?'<div style="padding-top:8px;font-size:12px;color:var(--txts)">+ '+(prob.length-5)+' outras usinas com alerta — <a href="#" onclick="go(\'monitoramento\');return false" style="color:var(--az);font-weight:600">ver todas</a></div>':'')
-      :'<div style="padding:6px 0;font-size:13px;color:#157a5a;font-weight:600">✓ Nenhum alerta agora — todas as usinas estão comunicando e gerando dentro do esperado.</div>')
-    +(atu?'<div style="padding-top:8px;font-size:11px;color:var(--txts)">Dados coletados em '+new Date(atu).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</div>':'');
-}
 function renderPipeline() {
   const cont = document.getElementById('pipe-container');
   if(!cont) return;
@@ -3195,7 +3165,7 @@ function _monAtualizar(){
   const b=document.getElementById('badge-monitor'); if(!b)return;
   _monCalcMed(); const cr=_monCruzar(), n=Object.values(SOLPLANET).filter(u=>(cr.ligadas[u.apikey]||!MON_OCULTAS.has(u.apikey))&&_monInfo(u,cr).prob).length;
   b.style.display=n?'':'none'; b.textContent=n;
-  if(document.getElementById('page-dash')?.classList.contains('on')) renderDashMonitor();
+  if(document.getElementById('page-dash')?.classList.contains('on') && typeof renderPendencias==='function') renderPendencias();
 }
 function renderMonUsinas(){
   const lista=document.getElementById('mon-lista'); if(!lista)return;
