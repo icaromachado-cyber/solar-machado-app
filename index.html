@@ -26,6 +26,94 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 // ─────────────────────────────────────────────────
 </script>
+<script>
+// ══ AUDITORIA: toda gravação registra quem fez ══
+// 1) carimba o próprio documento (atualizadoPorEmail / atualizadoPorNome / atualizadoEm)
+// 2) grava uma linha na coleção "auditoria" (quem, quando, o quê). Se as regras do Firestore não
+//    permitirem a coleção "auditoria", o log é ignorado em silêncio e só o carimbo continua valendo.
+(function(){
+  try{
+    const FS=firebase.firestore, DR=FS.DocumentReference.prototype, CR=FS.CollectionReference.prototype, WB=FS.WriteBatch.prototype;
+    const SEM_LOG=new Set(['auditoria','solplanet_usinas','usuarios','monitoramento']);
+    const SEM_CARIMBO=new Set(['auditoria','solplanet_usinas','usuarios','monitoramento','config']);
+    const MOSTRA_VALOR=new Set(['etapa','status','valor','kwp','prioridade','data','hora','responsavel','instalador','tipo','estado','proxLeitura','geracaoMensalEstimada','solplanetApikey']);
+    const CACHE={projetos:()=>PROJETOS,chamados:()=>CHAMADOS,visitas:()=>VISITAS,orcamentos:()=>ORCAMENTOS};
+    const raw={set:DR.set,update:DR.update,del:DR.delete,add:CR.add,bset:WB.set,bupd:WB.update,bdel:WB.delete};
+    const plano=o=>o&&typeof o==='object'&&Object.getPrototypeOf(o)===Object.prototype;
+    const corta=v=>{ if(v===undefined||v===null||v==='') return '—'; const t=typeof v==='object'?JSON.stringify(v):String(v); return t.length>60?t.slice(0,60)+'…':t; };
+    function quem(){
+      try{
+        const u=usuarioAtual; if(!u) return null;
+        const eq=(window._usuariosCache||[]).find(x=>x.email&&x.email.toLowerCase()===(u.email||'').toLowerCase());
+        return {email:u.email||'',nome:(eq&&eq.nome)||u.displayName||u.email||''};
+      }catch(e){return null;}
+    }
+    function antigo(col,id){ try{ const l=CACHE[col]&&CACHE[col](); return l?l.find(x=>String(x.id)===String(id)):null; }catch(e){return null;} }
+    function rotulo(old,data){ const o=old||{},d=data||{}; return String(o.cliente||o.nome||o.clienteNome||o.projetoNome||d.cliente||d.nome||d.clienteNome||d.projetoNome||d.titulo||'').slice(0,80); }
+    function mudancas(old,data){
+      const out=[];
+      Object.keys(data).forEach(k=>{
+        if(k.indexOf('atualizado')===0||k==='criadoEm'||k==='geradoEm') return;
+        const novo=data[k];
+        try{ if(old&&JSON.stringify(old[k])===JSON.stringify(novo)) return; }catch(e){}
+        const m={campo:k};
+        if(MOSTRA_VALOR.has(k)&&(novo===null||typeof novo!=='object')){ m.de=corta(old&&old[k]); m.para=corta(novo); }
+        out.push(m);
+      });
+      return out.slice(0,25);
+    }
+    function grava(col,id,acao,campos,nomeRot){
+      if(SEM_LOG.has(col)) return;
+      const q=quem(); if(!q) return;
+      try{
+        raw.add.call(firebase.firestore().collection('auditoria'),{
+          quando:FS.FieldValue.serverTimestamp(), email:q.email, nome:q.nome,
+          colecao:col, docId:String(id), chave:col+'/'+id, acao, campos:campos||[], rotulo:nomeRot||''
+        }).catch(()=>{});
+      }catch(e){}
+    }
+    function carimbo(col,data){
+      if(SEM_CARIMBO.has(col)||!plano(data)) return data;
+      const q=quem(); if(!q) return data;
+      return Object.assign({},data,{atualizadoPorEmail:q.email,atualizadoPorNome:q.nome,atualizadoEm:new Date().toISOString()});
+    }
+    function trataSet(ref,data,opts){
+      const col=ref.parent.id; if(!plano(data)) return data;
+      const old=antigo(col,ref.id), ch=mudancas(old,data);
+      if(old&&!ch.length) return data;                 // nada mudou: não carimba nem registra
+      grava(col,ref.id,old?'editou':(CACHE[col]?'criou':'gravou'),ch,rotulo(old,data));
+      return carimbo(col,data);
+    }
+    function trataUpd(ref,args){
+      const col=ref.parent.id, a=Array.prototype.slice.call(args);
+      if(typeof a[0]==='string'){
+        const nomes=[]; for(let i=0;i<a.length;i+=2) nomes.push({campo:String(a[i])});
+        grava(col,ref.id,'editou',nomes.slice(0,25),rotulo(antigo(col,ref.id),null));
+        const q=quem(); if(q&&!SEM_CARIMBO.has(col)) a.push('atualizadoPorEmail',q.email,'atualizadoPorNome',q.nome,'atualizadoEm',new Date().toISOString());
+        return a;
+      }
+      if(!plano(a[0])) return a;
+      const old=antigo(col,ref.id), ch=mudancas(old,a[0]);
+      if(old&&!ch.length) return a;
+      grava(col,ref.id,'editou',ch,rotulo(old,a[0]));
+      a[0]=carimbo(col,a[0]);
+      return a;
+    }
+    DR.set=function(data,opts){ return raw.set.call(this,trataSet(this,data,opts),opts); };
+    DR.update=function(){ return raw.update.apply(this,trataUpd(this,arguments)); };
+    DR.delete=function(){ const old=antigo(this.parent.id,this.id); grava(this.parent.id,this.id,'excluiu',[],rotulo(old,null)); return raw.del.call(this); };
+    CR.add=function(data){
+      const col=this.id, p=raw.add.call(this,carimbo(col,data));
+      p.then(ref=>grava(col,ref.id,'criou',plano(data)?Object.keys(data).filter(k=>k.indexOf('atualizado')!==0).slice(0,25).map(k=>({campo:k})):[],rotulo(null,data))).catch(()=>{});
+      return p;
+    };
+    WB.set=function(ref,data,opts){ return raw.bset.call(this,ref,trataSet(ref,data,opts),opts); };
+    WB.update=function(ref){ const a=trataUpd(ref,Array.prototype.slice.call(arguments,1)); return raw.bupd.apply(this,[ref].concat(a)); };
+    WB.delete=function(ref){ grava(ref.parent.id,ref.id,'excluiu',[],rotulo(antigo(ref.parent.id,ref.id),null)); return raw.bdel.call(this,ref); };
+    window._auditoriaAtiva=true;
+  }catch(e){ console.warn('Auditoria desativada:',e.message); }
+})();
+</script>
 <style>
 :root{
   --az:#2E3486;--az2:#1b1f5c;--az3:#4a52c8;--azs:#eceefb;
@@ -696,7 +784,7 @@ tr:hover td{background:#f8f9fd}
       </div>
       <button onclick="fazerLogout()" style="background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:12px;flex-shrink:0">↩ Sair</button>
     </div>
-    <div style="margin-top:8px"><button id="btn-usuarios" onclick="abrirUsuarios()" style="width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;display:none">👥 Usuários</button></div>
+    <div style="margin-top:8px"><button id="btn-auditoria" onclick="abrirAuditoria()" style="width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;display:none;margin-bottom:6px">🕘 Auditoria</button><button id="btn-usuarios" onclick="abrirUsuarios()" style="width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;display:none">👥 Usuários</button></div>
     <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);text-align:center;font-size:9px;color:rgba(255,255,255,.25)">Desenvolvido por Ícaro Machado</div>
   </div>
 </aside>
@@ -1509,6 +1597,17 @@ tr:hover td{background:#f8f9fd}
     <button class="mcls" onclick="closeDet()">✕</button>
   </div>
   <div class="det-body" id="det-content"></div>
+</div>
+
+<!-- MODAL AUDITORIA -->
+<div class="mo" id="mo-auditoria">
+  <div class="mbox" style="max-width:780px">
+    <div class="mhdr"><span id="aud-tit">🕘 Auditoria</span><button class="mcls" onclick="closeMo('mo-auditoria')">✕</button></div>
+    <div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:calc(90vh - 60px)">
+      <div id="aud-filtros" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <div id="aud-corpo" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px"></div>
+    </div>
+  </div>
 </div>
 
 <!-- MODAL AMPLIAÇÃO -->
@@ -2566,6 +2665,8 @@ function openDet(id){
     +'<div class="det-row"><span>Início</span><span>'+fmt_data(p.dataInicio)+'</span></div>'
     +'<div class="det-row"><span>Ligação</span><span>'+fmt_data(p.dataLigacao)+'</span></div>'
     +diasHtml
+    +(p.atualizadoPorNome&&_ehDonoAuditoria()?'<div class="det-row"><span>🕘 Última edição</span><span style="font-size:12px;text-align:right">'+ultimaEdicaoHtml(p)+'</span></div>':'')
+    +(_ehDonoAuditoria()?'<div class="det-row"><span>Histórico de alterações</span><span><a href="#" onclick="abrirAuditoria(\'projetos/'+p.id+'\');return false" style="color:var(--az);font-weight:600;text-decoration:none">Ver 🕘</a></span></div>':'')
     +'</div>'
     +(p.obs?'<div class="det-sec"><div class="det-sec-ttl">📝 Observações</div><div style="font-size:13px;line-height:1.6;background:#faf9f5;border-radius:8px;padding:10px 12px;border-left:3px solid var(--am)">'+p.obs+'</div></div>':'')
     +'<div class="det-sec"><div class="det-sec-ttl">🛠 Chamados ('+hist.length+')</div>'+chamadosHtml+'</div>'
@@ -2579,6 +2680,61 @@ function openDet(id){
   document.getElementById('det-backdrop').classList.add('on');
 }
 
+
+
+// ══════════════════════════════════════════
+// AUDITORIA — quem alterou o quê (log gravado automaticamente a cada edição)
+// ══════════════════════════════════════════
+let _audLista=[], _audChave='';
+// A auditoria é visível só para o dono do sistema
+function _ehDonoAuditoria(){ return (usuarioAtual&&usuarioAtual.email||'').toLowerCase()==='icarocaio18@gmail.com'; }
+const AUD_COL={projetos:'Projeto',chamados:'Chamado',visitas:'Agenda',orcamentos:'Proposta',orcamentos_wallbox:'Orçamento Wallbox',contratos:'Contrato',agenda_leituras:'Leitura',historico_leituras:'Histórico de leitura',relatorios_equipe:'Relatório',linksUteis:'Link útil',config:'Configuração',leituras:'Leitura'};
+async function abrirAuditoria(chave){
+  if(!_ehDonoAuditoria()) return;
+  _audChave=chave||'';
+  document.getElementById('aud-tit').textContent=chave?'🕘 Histórico de alterações':'🕘 Auditoria — últimas 200 alterações';
+  document.getElementById('aud-filtros').innerHTML='';
+  document.getElementById('aud-corpo').innerHTML='<div style="color:var(--txts)">Carregando…</div>';
+  document.getElementById('mo-auditoria').classList.add('open');
+  try{
+    const col=db.collection('auditoria');
+    const snap=chave?await col.where('chave','==',chave).limit(100).get():await col.orderBy('quando','desc').limit(200).get();
+    _audLista=snap.docs.map(d=>d.data()).sort((a,b)=>(b.quando?.toMillis?.()||0)-(a.quando?.toMillis?.()||0));
+    if(!chave){
+      const nomes=[...new Set(_audLista.map(x=>x.nome).filter(Boolean))].sort();
+      const cols=[...new Set(_audLista.map(x=>x.colecao).filter(Boolean))].sort();
+      const st='padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px';
+      document.getElementById('aud-filtros').innerHTML=
+        '<select id="aud-f-user" onchange="renderAuditoria()" style="'+st+'"><option value="">Todos os usuários</option>'+nomes.map(n=>'<option>'+escHtml(n)+'</option>').join('')+'</select>'
+        +'<select id="aud-f-col" onchange="renderAuditoria()" style="'+st+'"><option value="">Tudo</option>'+cols.map(c=>'<option value="'+escHtml(c)+'">'+escHtml(AUD_COL[c]||c)+'</option>').join('')+'</select>';
+    }
+    renderAuditoria();
+  }catch(e){
+    document.getElementById('aud-corpo').innerHTML='<div style="background:#fff8e0;border:1px solid #fac775;border-radius:8px;padding:12px;color:#633806">Não consegui ler o histórico ('+escHtml(e.code||e.message)+'). A coleção "auditoria" precisa estar liberada nas regras do Firestore.</div>';
+  }
+}
+function renderAuditoria(){
+  const fu=document.getElementById('aud-f-user')?.value||'', fc=document.getElementById('aud-f-col')?.value||'';
+  const l=_audLista.filter(x=>(!fu||x.nome===fu)&&(!fc||x.colecao===fc));
+  const el=document.getElementById('aud-corpo');
+  if(!l.length){ el.innerHTML='<div style="color:var(--txts)">Nenhuma alteração registrada ainda.</div>'; return; }
+  const COR={criou:'#1D9E75',editou:'#2E3486',gravou:'#2E3486',excluiu:'#D85A30'};
+  el.innerHTML=l.map(x=>{
+    const d=x.quando?.toDate?x.quando.toDate():null;
+    const dt=d?d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
+    const cs=(x.campos||[]).map(c=>c.de!==undefined?escHtml(c.campo)+': <span style="color:#888">'+escHtml(c.de)+'</span> → <strong>'+escHtml(c.para)+'</strong>':escHtml(c.campo)).join(' · ');
+    const cor=COR[x.acao]||'#2E3486';
+    return '<div style="background:#f7f6f1;border-radius:8px;padding:9px 12px;border-left:4px solid '+cor+'">'
+      +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><strong>'+escHtml(x.nome||x.email||'—')+'</strong> <span style="color:'+cor+';font-weight:600">'+escHtml(x.acao||'')+'</span> · '+escHtml(AUD_COL[x.colecao]||x.colecao||'')+(x.rotulo?' · '+escHtml(x.rotulo):'')+'</span><span style="color:#888">'+dt+'</span></div>'
+      +(cs?'<div style="font-size:11.5px;color:#555;margin-top:3px;line-height:1.5">'+cs+'</div>':'')+'</div>';
+  }).join('');
+}
+function ultimaEdicaoHtml(o){
+  if(!o||!o.atualizadoPorNome) return '';
+  const d=o.atualizadoEm?new Date(o.atualizadoEm):null;
+  const dt=d&&!isNaN(d)?d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+  return 'Editado por '+escHtml(o.atualizadoPorNome)+(dt?' · '+dt:'');
+}
 // ══════════════════════════════════════════
 // AMPLIAÇÃO DO SISTEMA (mais placas, com ou sem inversor novo)
 // ══════════════════════════════════════════
@@ -3434,7 +3590,7 @@ auth.onAuthStateChanged(async user=>{
     const ADMINS = ['icarocaio18@gmail.com','shelydamachado@solarmachadoeng.com.br','brendavirna@hotmail.com','projetos@solarmachado.com.br'];
     isAdmin = ADMINS.includes(user.email);
     if (isAdmin) {
-      document.getElementById('btn-usuarios').style.display = 'block';
+      document.getElementById('btn-usuarios').style.display = 'block'; { const btnAud = document.getElementById('btn-auditoria'); if (btnAud && _ehDonoAuditoria()) btnAud.style.display = 'block'; }
       const btnTabI = document.getElementById('btn-editar-tabela');
       if (btnTabI) btnTabI.style.display = 'block';
       const btnCorr = document.getElementById('btn-corrigir-atrasadas');
@@ -3484,7 +3640,7 @@ auth.onAuthStateChanged(async user=>{
       document.getElementById('usr-email-display').textContent = user.email;
 
       if (isAdmin) {
-        document.getElementById('btn-usuarios').style.display = 'block';
+        document.getElementById('btn-usuarios').style.display = 'block'; { const btnAud = document.getElementById('btn-auditoria'); if (btnAud && _ehDonoAuditoria()) btnAud.style.display = 'block'; }
         const btnTabI = document.getElementById('btn-editar-tabela');
         if (btnTabI) btnTabI.style.display = 'block';
       }
@@ -6135,6 +6291,7 @@ function renderAgenda() {
             : `<div style="font-size:12px;color:var(--txts);margin-top:2px">👤 ${v.responsavel||'—'} ${eq?eq.emoji:''}</div>`}
         ${v.obs ? `<div style="font-size:11.5px;color:#888;margin-top:4px;font-style:italic">${v.obs}</div>` : ''}
         ${relatoHtml}${proximoHtml}
+        ${v.atualizadoPorNome && _ehDonoAuditoria() ? `<div style="font-size:10.5px;color:#aaa;margin-top:5px">🕘 ${ultimaEdicaoHtml(v)}</div>` : ''}
         ${wppBtn ? `<div style="margin-top:8px">${wppBtn}</div>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
