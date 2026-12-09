@@ -560,7 +560,9 @@ tr:hover td{background:#f8f9fd}
 
 
 <!-- MODAL NOTIFICAÇÃO CHAMADOS -->
-<div id="mo-notif-resolvidos" onclick="if(event.target===this)fecharNotifResolvidos(false)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:flex-start;justify-content:center;padding:60px 16px">
+<div id="notif-pilha" onclick="if(event.target===this)fecharTodasNotif()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;flex-direction:column;align-items:center;gap:14px;padding:40px 16px;overflow-y:auto">
+<div style="width:100%;max-width:480px;display:flex;justify-content:flex-end;flex-shrink:0"><button onclick="fecharTodasNotif()" style="background:#fff;border:none;color:#2E3486;border-radius:20px;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.2)">✕ Fechar tudo</button></div>
+<div id="mo-notif-resolvidos" style="display:none;width:100%;max-width:480px;flex-shrink:0">
   <div style="background:#fff;border-radius:16px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;animation:slideDown .25s ease">
     <div style="background:#1D9E75;padding:18px 22px;display:flex;align-items:center;justify-content:space-between">
       <div style="display:flex;align-items:center;gap:10px">
@@ -578,7 +580,7 @@ tr:hover td{background:#f8f9fd}
     </div>
   </div>
 </div>
-<div id="mo-notif-visitas" onclick="if(event.target===this)fecharNotifVisitas()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:flex-start;justify-content:center;padding-top:60px;cursor:pointer">
+<div id="mo-notif-visitas" style="display:none;width:100%;max-width:480px;flex-shrink:0">
   <div style="background:#fff;border-radius:16px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;animation:slideDown .25s ease" onclick="event.stopPropagation()">
     <div style="background:#1D9E75;padding:18px 22px;display:flex;align-items:center;justify-content:space-between">
       <div style="display:flex;align-items:center;gap:10px">
@@ -598,7 +600,7 @@ tr:hover td{background:#f8f9fd}
   </div>
 </div>
 
-<div id="mo-notif-chamados" onclick="if(event.target===this)fecharNotifChamados()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;display:none;align-items:flex-start;justify-content:center;padding-top:60px;cursor:pointer">
+<div id="mo-notif-chamados" style="display:none;width:100%;max-width:480px;flex-shrink:0">
   <div style="background:#fff;border-radius:16px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;animation:slideDown .25s ease">
     <div style="background:#2E3486;padding:18px 22px;display:flex;align-items:center;justify-content:space-between">
       <div style="display:flex;align-items:center;gap:10px">
@@ -616,6 +618,7 @@ tr:hover td{background:#f8f9fd}
       <button onclick="go('chamados');fecharNotifChamados()" style="background:#2E3486;border:none;color:#fff;border-radius:8px;padding:9px 16px;cursor:pointer;font-size:13px;font-weight:600">Ver todos os chamados →</button>
     </div>
   </div>
+</div>
 </div>
 <style>
 @keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
@@ -3712,10 +3715,10 @@ function verificarResolucoes(){
       +(c.res?'<div style="font-size:12px;color:#1a1200;background:#fff;border-radius:6px;padding:7px 9px;margin-bottom:4px"><strong>Resolução:</strong> '+escHtml(c.res)+'</div>':'')
       +'<div style="font-size:11px;color:#888">'+(quem?'✅ Resolvido por <strong>'+escHtml(quem)+'</strong>':'✅ Resolvido')+(c.dataResolucao?' em '+fmt_data(c.dataResolucao):'')+'</div></div>';
   }).join('');
-  modal.style.display='flex';
+  modal.style.display='block'; _notifPilha();
 }
 function fecharNotifResolvidos(marcarCiente){
-  const modal=document.getElementById('mo-notif-resolvidos'); if(modal)modal.style.display='none';
+  const modal=document.getElementById('mo-notif-resolvidos'); if(modal)modal.style.display='none'; _notifPilha();
   if(marcarCiente){
     (window._resolucoesPendentes||[]).forEach(id=>{
       const c=CHAMADOS.find(x=>x.id===id); if(!c||!_meuChamadoResolvido(c))return;
@@ -4750,12 +4753,13 @@ function verificarChamadosDoUsuario(nomeUsuario){
       +'<div style="font-size:11.5px;color:#666;line-height:1.4">'+(c.desc||'').slice(0,80)+(c.desc&&c.desc.length>80?'…':'')+'</div>'
       +'<div style="display:flex;gap:10px;margin-top:6px;font-size:10.5px;color:#888"><span>📌 '+(c.status||'Aberto')+'</span><span>🕐 '+fmt_data(c.data)+'</span></div></div>';
   }).join('');
-  if (!window._notifFechada) modal.style.display='flex';
+  if (!window._notifFechada) { modal.style.display='block'; _notifPilha(); }
 }
 function fecharNotifChamados(){
   window._notifFechada = true; // flag: não reabrir
   const modal=document.getElementById('mo-notif-chamados');
   if(modal)modal.style.display='none';
+  _notifPilha();
 }
 
 function verificarVisitasAmanha(){
@@ -4774,7 +4778,8 @@ function verificarVisitasAmanha(){
   const partes = [];
   if(tHoje)   partes.push(tHoje   + ' hoje');
   if(tAmanha) partes.push(tAmanha + ' amanhã');
-  document.getElementById('notif-v-titulo').textContent = '📅 Visitas agendadas';
+  const nInst = todas.filter(v => v.tipo === 'Instalação').length;
+  document.getElementById('notif-v-titulo').textContent = nInst === todas.length ? (nInst > 1 ? '🔨 Instalações agendadas' : '🔨 Instalação agendada') : nInst ? '📅 Visitas e instalações agendadas' : '📅 Visitas agendadas';
   document.getElementById('notif-v-sub').textContent = partes.join(' · ');
   lista.innerHTML = todas.map(v => {
     const eq = EQUIPE_SOLAR.find(e => e.nome === v.responsavel);
@@ -4787,18 +4792,26 @@ function verificarVisitasAmanha(){
         <div style="display:flex;gap:5px;align-items:center">${quando}<span style="padding:2px 8px;border-radius:4px;font-size:10.5px;font-weight:600;background:${cor}22;color:${cor}">${v.tipo||'—'}</span></div>
       </div>
       ${v.clienteEnd||v.projetoEnd ? `<div style="font-size:12px;color:#555;margin-bottom:3px">📍 ${v.clienteEnd||v.projetoEnd}</div>` : ''}
-      <div style="font-size:12px;color:#555">🕐 ${v.hora||'—'} &nbsp;·&nbsp; ${v.tipo==='Reunião'?'👥 '+partsDe(v).join(', '):'👤 '+(v.responsavel||'—')+' '+(eq?eq.emoji:'')}</div>
+      <div style="font-size:12px;color:#555">🕐 ${v.hora||'—'} &nbsp;·&nbsp; ${v.tipo==='Reunião'?'👥 '+partsDe(v).join(', '):v.tipo==='Instalação'?'👷 Instalador: '+(v.responsavel||'—'):'👤 '+(v.responsavel||'—')+' '+(eq?eq.emoji:'')}</div>
       ${v.obs ? `<div style="font-size:11.5px;color:#888;margin-top:4px;font-style:italic">${v.obs}</div>` : ''}
     </div>`;
   }).join('');
-  modal.style.display = 'flex';
+  modal.style.display = 'block'; _notifPilha();
 }
 
 function fecharNotifVisitas(){
   window._notifVisitasFechada = true;
   const modal = document.getElementById('mo-notif-visitas');
   if(modal) modal.style.display = 'none';
+  _notifPilha();
 }
+// Um quadro só: avisos de chamados, visitas e resolvidos aparecem juntos
+function _notifPilha(){
+  const p=document.getElementById('notif-pilha'); if(!p) return;
+  const algum=['mo-notif-resolvidos','mo-notif-visitas','mo-notif-chamados'].some(i=>{const e=document.getElementById(i);return e&&e.style.display!=='none';});
+  p.style.display=algum?'flex':'none';
+}
+function fecharTodasNotif(){ fecharNotifVisitas(); fecharNotifChamados(); fecharNotifResolvidos(false); }
 
 // ══ MIGRAÇÕES ══
 const DATAS_NASC={1:"1958-09-07",2:"1982-05-22",3:"1973-10-29",4:"1985-05-25",5:"1987-11-05",6:"1963-09-25",7:"1974-06-17",8:"1986-10-19",9:"2003-11-30",10:"1973-04-25",11:"1947-07-09",12:"1962-07-25",13:"1972-12-26",14:"1974-12-13",15:"1978-02-09",16:"1996-08-06",17:"1970-02-24",18:"1966-04-15",19:"1934-12-09",20:"1987-07-07",21:"1958-12-01",22:"1966-05-26",23:"1969-02-07",24:"1964-11-22",25:"1995-01-14",26:"1989-07-17",27:"1997-09-25",28:"1995-02-20",29:"1952-01-01",30:"1995-09-17",31:"1992-12-06",32:"1956-11-18",33:"1980-03-01",34:"1958-01-26",35:"2002-04-13"};
