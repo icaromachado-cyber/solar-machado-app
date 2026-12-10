@@ -6236,14 +6236,33 @@ function agendaTemProjeto(c){
   );
 }
 
+let _histBruto=[];
+// Agrupa o histórico por cartão da Agenda. Leitura "solta" (o cartão dela foi apagado/recriado)
+// volta para o cartão com a mesma UC ou, se só houver um, com o mesmo nome. Não grava nada no banco.
+function montarHistoricoLeituras(){
+  const ids=new Set(), principais=AGENDA_LEITURAS.filter(c=>c.tipo!=='beneficiaria');
+  AGENDA_LEITURAS.forEach(c=>{ ids.add(String(c.id)); if(c.tipo==='beneficiaria'&&c.uc) ids.add(String(c.uc)); });
+  const novo={};
+  _histBruto.forEach(h=>{
+    let chave=h.ucId;
+    if(AGENDA_LEITURAS.length&&!h.isBen&&!ids.has(String(chave))){
+      let c=h.uc&&principais.find(x=>String(x.uc||'')===String(h.uc));
+      if(!c){
+        const n=_normNome(h.nomeTitular||h.cliente);
+        const m=n?principais.filter(x=>_normNome(x.nome)===n||_normNome(x.cliente)===n):[];
+        if(m.length===1) c=m[0];
+      }
+      if(c) chave=c.id;
+    }
+    (novo[chave]=novo[chave]||[]).push(h);
+  });
+  HISTORICO_LEITURAS=novo;
+}
+
 function initHistoricoLeiturasListener(){
   db.collection('historico_leituras').orderBy('data','desc').onSnapshot(snap=>{
-    HISTORICO_LEITURAS={};
-    snap.docs.forEach(d=>{
-      const h={id:d.id,...d.data()};
-      if(!HISTORICO_LEITURAS[h.ucId]) HISTORICO_LEITURAS[h.ucId]=[];
-      HISTORICO_LEITURAS[h.ucId].push(h);
-    });
+    _histBruto=snap.docs.map(d=>({id:d.id,...d.data()}));
+    montarHistoricoLeituras();
     if(document.getElementById('page-leituras')?.classList.contains('on')) renderAgendaLeituras();
     if(_histClienteId && document.getElementById('mo-hist-cliente')?.classList.contains('open')) renderHistoricoClienteModal(_histClienteId);
   }, err => { toast('Erro ao carregar histórico de leituras: ' + err.message, 'er'); });
@@ -6378,6 +6397,7 @@ function initAgendaLeiturasListener(){
   db.collection('agenda_leituras').onSnapshot(snap=>{
     {
       AGENDA_LEITURAS=snap.docs.map(d=>({id:d.id,...d.data()}));
+      montarHistoricoLeituras();
       sincronizarBeneficiarias();
       atualizarBadgeLeituras();
       renderDashLeiturasSemana();
