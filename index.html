@@ -5518,7 +5518,13 @@ async function criarUsuario(){
     toast('✅ Usuário '+nome+' criado!','ok');
     document.getElementById('nu-nome').value='';document.getElementById('nu-email').value='';document.getElementById('nu-senha').value='';
     carregarListaUsuarios();
-  }catch(e){const msgs={'auth/email-already-in-use':'Email já cadastrado.'};toast('Erro: '+(msgs[e.code]||e.message),'er');}
+  }catch(e){
+    if(e.code==='auth/email-already-in-use'){
+      if(confirm('Esse e-mail já tem conta de acesso, só falta aparecer na lista.\n\nQuer enviar um e-mail para '+email+' definir uma nova senha? Ao entrar pela primeira vez com ele, o cadastro aparece aqui sozinho.')){try{await firebase.auth().sendPasswordResetEmail(email);toast('📧 E-mail de nova senha enviado para '+email,'ok');}catch(e2){toast('Erro: '+e2.message,'er');}}
+      return;
+    }
+    toast('Erro: '+e.message,'er');
+  }
 }
 function desativarUsuarioBt(btn){const uid=btn.getAttribute('data-uid');const nome=btn.getAttribute('data-nome');if(confirm('Remover acesso de '+nome+'?'))db.collection('usuarios').doc(uid).update({desativado:true}).then(()=>{toast('Acesso removido.','ok');carregarListaUsuarios();});}
 
