@@ -2391,7 +2391,7 @@ tr:hover td{background:#f8f9fd}
           </select>
         </div>
         <div class="fgrp full"><label>Descrição do Problema *</label><textarea id="mc-desc"></textarea></div>
-        <div class="fgrp full"><label>Resolução / Notas Técnicas</label><textarea id="mc-res"></textarea></div>
+        <div class="fgrp full"><label>Resolução / Notas Técnicas <span style="font-weight:400;color:var(--txts);font-size:11px">(cada linha nova é assinada com seu nome ao salvar)</span></label><textarea id="mc-res"></textarea></div>
       </div>
     </div>
     <div class="mftr" style="justify-content:space-between;align-items:center;gap:8px">
@@ -3244,7 +3244,7 @@ function openDet(id){
   let diasHtml='';
   if(p.dataInicio&&p.dataLigacao){const dias=Math.round((new Date(p.dataLigacao)-new Date(p.dataInicio))/86400000);const cor=dias<=30?'#1D9E75':dias<=60?'#f59e0b':'#D85A30';diasHtml='<div class="det-row"><span>⏱ Prazo aquisição→ligação</span><span style="font-weight:700;color:'+cor+'">'+dias+' dias</span></div>';}
   else if(p.dataInicio){const dias=Math.round((new Date()-new Date(p.dataInicio))/86400000);diasHtml='<div class="det-row"><span>⏱ Em andamento há</span><span style="font-weight:700;color:#f59e0b">'+dias+' dias</span></div>';}
-  const chamadosHtml=hist.length?hist.map(ch=>{const dtAb=ch.dataAbertura?new Date(ch.dataAbertura).toLocaleString('pt-BR'):(ch.data?fmt_data(ch.data):'—');const pc={'Urgente':'#D85A30','Alta':'#f59e0b','Normal':'#3b82f6'}[ch.prioridade]||'#888';return '<div class="hist-item" style="border-left:3px solid '+pc+';padding-left:10px"><div class="hist-hdr"><span class="hist-tipo">'+ch.tipo+'</span><span class="hist-data">'+fmt_data(ch.data)+'</span></div><div class="hist-desc">'+ch.desc+'</div><div style="font-size:11px;color:var(--txts);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap">'+(ch.abertoPorNome?'<span>✍️ <strong>'+ch.abertoPorNome+'</strong></span>':'')+(respsDe(ch).length?'<span>👤 Resp: <strong>'+respsDe(ch).join(', ')+'</strong></span>':'')+'<span>🕐 '+dtAb+'</span>'+(abertoPorTxt(ch)?'<span>✍ Aberto por <strong>'+escHtml(abertoPorTxt(ch))+'</strong></span>':'')+''+(ch.prioridade?'<span style="color:'+pc+';font-weight:600">⚡ '+ch.prioridade+'</span>':'')+'</div>'+(ch.res?'<div style="font-size:11.5px;color:var(--txts);margin-top:4px;padding-top:4px;border-top:1px solid #f0efe8">↳ <em>'+ch.res+'</em></div>':'')+'</div>';}).join(''):'<div class="empty">Sem chamados.</div>';
+  const chamadosHtml=hist.length?hist.map(ch=>{const dtAb=ch.dataAbertura?new Date(ch.dataAbertura).toLocaleString('pt-BR'):(ch.data?fmt_data(ch.data):'—');const pc={'Urgente':'#D85A30','Alta':'#f59e0b','Normal':'#3b82f6'}[ch.prioridade]||'#888';return '<div class="hist-item" style="border-left:3px solid '+pc+';padding-left:10px"><div class="hist-hdr"><span class="hist-tipo">'+ch.tipo+'</span><span class="hist-data">'+fmt_data(ch.data)+'</span></div><div class="hist-desc">'+ch.desc+'</div><div style="font-size:11px;color:var(--txts);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap">'+(ch.abertoPorNome?'<span>✍️ <strong>'+ch.abertoPorNome+'</strong></span>':'')+(respsDe(ch).length?'<span>👤 Resp: <strong>'+respsDe(ch).join(', ')+'</strong></span>':'')+'<span>🕐 '+dtAb+'</span>'+(abertoPorTxt(ch)?'<span>✍ Aberto por <strong>'+escHtml(abertoPorTxt(ch))+'</strong></span>':'')+''+(ch.prioridade?'<span style="color:'+pc+';font-weight:600">⚡ '+ch.prioridade+'</span>':'')+'</div>'+(ch.res?'<div style="font-size:11.5px;color:var(--txts);margin-top:4px;padding-top:4px;border-top:1px solid #f0efe8;white-space:pre-line">↳ <em>'+escHtml(ch.res)+'</em></div>':'')+'</div>';}).join(''):'<div class="empty">Sem chamados.</div>';
   const ESTADOS_NOME={PI:'Piauí',MA:'Maranhão',CE:'Ceará'};
   const beneficiariosHtml=(p.possuiBeneficiario==='Sim'&&(p.beneficiarios||[]).length)
     ?(p.beneficiarios||[]).map((b,i)=>'<div class="det-row"><span>UC Ben. '+(i+1)+'</span><span style="text-align:right;font-size:11.5px">'+(b.uc||'—')+(b.porcentagem?' — '+b.porcentagem+'%':'')+(b.endereco?'<br><span style="color:var(--txts);font-size:10.5px">'+b.endereco+'</span>':'')+'</span></div>').join('')
@@ -4097,6 +4097,7 @@ function saveChamado(){
   } else if (novoStatus !== 'Resolvido' && chAnterior?.status === 'Resolvido') {
     obj.resolucaoNotificar = false; // reaberto: some o aviso pendente
   }
+  obj.res = assinarResolucao(obj.res, chAnterior?.res, document.getElementById('usr-nome')?.textContent || usuarioAtual?.email, new Date());
   // o fbWrite regrava o documento inteiro: mantém o que já existia (quem abriu, quando, etc.)
   if (chAnterior) for (const [k, v] of Object.entries(chAnterior)) if (!(k in obj)) obj[k] = v;
   if(!editChId&&typeof usuarioAtual!=='undefined'&&usuarioAtual){obj.abertoPorId=usuarioAtual.uid;obj.abertoPorEmail=usuarioAtual.email;obj.abertoPorNome=document.getElementById('usr-nome')?.textContent||usuarioAtual.email;obj.dataAbertura=new Date().toISOString();}
@@ -4481,6 +4482,8 @@ renderChamados = function() {
           <span style="font-size:10.5px;color:var(--txts)">🕐 ${fmt_data(c.data)}</span>
         </div>
         ${abertoPorTxt(c)?`<div style="font-size:10.5px;color:var(--txts);margin-bottom:6px">✍ Aberto por <strong style="color:#444">${escHtml(abertoPorTxt(c))}</strong></div>`:''}
+        ${(c.res||'').trim()?`<div style="font-size:11.5px;color:#333;background:#f7f6f1;border-radius:6px;padding:6px 8px;margin-bottom:6px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere">${escHtml(c.res.trim().split('\n').filter(l=>l.trim()).slice(-3).join('\n'))}</div>`:''}
+        ${c.status==='Resolvido'&&c.resolvidoPorNome?`<div style="font-size:10.5px;color:#1D9E75;margin-bottom:6px">✅ Resolvido por <strong>${escHtml(c.resolvidoPorNome.split('@')[0])}</strong>${c.dataResolucao?' em '+fmt_data(c.dataResolucao):''}</div>`:''}
         <div style="padding-top:6px;border-top:1px solid #f0efe8;display:flex;align-items:center;justify-content:space-between">
           ${respsDe(c).length
             ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px">${respsDe(c).map(n=>{const u=(window._usuariosCache||EQUIPE_SOLAR).find(x=>x.nome===n);return `<div style="display:flex;align-items:center;gap:5px"><div style="width:22px;height:22px;border-radius:50%;background:#2E3486;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px">${u?.emoji||'👤'}</div><div style="font-size:11px;font-weight:600;color:#2E3486">${escHtml(n)}</div></div>`;}).join('')}</div>`
@@ -4542,6 +4545,21 @@ function abrirEditarChamado(id){
 // ══ AVISO DE RESOLUÇÃO PARA QUEM ABRIU O CHAMADO ══
 // Ao resolver, o chamado ganha resolucaoNotificar:true. Quem abriu vê o aviso (na hora, se estiver
 // com o app aberto, ou ao entrar) e clica "Ciente" para marcar como visto (resolucaoVista).
+// Cada linha nova ou alterada das notas ganha " — Nome (dd/mm hh:mm)"; as que já existiam ficam como estavam.
+function assinarResolucao(novo, antigo, nome, agora){
+  const sig=/\s+— [^—()]+ \(\d{2}\/\d{2} \d{2}:\d{2}\)\s*$/;
+  const d=n=>String(n).padStart(2,'0');
+  const marca=' — '+(String(nome||'').split('@')[0].replace(/[—()]/g,' ').trim())+' ('+d(agora.getDate())+'/'+d(agora.getMonth()+1)+' '+d(agora.getHours())+':'+d(agora.getMinutes())+')';
+  if(!String(nome||'').trim()) return novo;
+  const antes={};
+  String(antigo||'').split(/\r?\n/).forEach(l=>{const k=l.trim();antes[k]=(antes[k]||0)+1;});
+  return String(novo||'').split(/\r?\n/).map(l=>{
+    const k=l.trim();
+    if(!k) return l;
+    if(antes[k]){antes[k]--;return l;}
+    return l.replace(sig,'').trimEnd()+marca;
+  }).join('\n');
+}
 function camposResolucao(ch){
   const eu = (typeof usuarioAtual!=='undefined' && usuarioAtual) ? usuarioAtual : null;
   const meuEmail = (eu?.email||'').toLowerCase();
@@ -4579,7 +4597,7 @@ function verificarResolucoes(){
     return '<div style="background:#f3faf6;border-radius:10px;padding:12px 14px;border-left:4px solid #1D9E75">'
       +'<div style="font-size:13px;font-weight:700;margin-bottom:3px">#'+c.id+' · '+escHtml(c.tipo||'Chamado')+'</div>'
       +'<div style="font-size:12px;color:#555;margin-bottom:4px">📁 '+escHtml(proj?proj.cliente:(c.clienteAvulso||'Avulso'))+'</div>'
-      +(c.res?'<div style="font-size:12px;color:#1a1200;background:#fff;border-radius:6px;padding:7px 9px;margin-bottom:4px"><strong>Resolução:</strong> '+escHtml(c.res)+'</div>':'')
+      +(c.res?'<div style="font-size:12px;color:#1a1200;background:#fff;border-radius:6px;padding:7px 9px;margin-bottom:4px;white-space:pre-line"><strong>Resolução:</strong> '+escHtml(c.res)+'</div>':'')
       +'<div style="font-size:11px;color:#888">'+(quem?'✅ Resolvido por <strong>'+escHtml(quem)+'</strong>':'✅ Resolvido')+(c.dataResolucao?' em '+fmt_data(c.dataResolucao):'')+'</div></div>';
   }).join('');
   modal.style.display='block'; _notifPilha();
@@ -5245,7 +5263,7 @@ function renderOrcamentosWallbox(){
       <div id="orcw-coment-${o.id}" style="display:none;border-top:1px solid #e4e3dc;padding:14px 16px">
         <div id="orcw-coment-lista-${o.id}" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
           ${(o.comentarios||[]).length?
-            (o.comentarios).map(c=>`<div style="background:#fff;border:1px solid #e4e3dc;border-radius:8px;padding:8px 12px"><div style="font-size:12px;color:#333">${c.texto}</div><div style="font-size:10px;color:#aaa;margin-top:4px">${c.autor} · ${c.data}</div></div>`).join('')
+            (o.comentarios).map(c=>`<div style="background:#fff;border:1px solid #e4e3dc;border-radius:8px;padding:8px 12px"><div style="font-size:12px;color:#333">${escHtml(c.texto)}</div><div style="font-size:10px;color:#aaa;margin-top:4px">✍ <strong>${escHtml(String(c.autor||'?').split('@')[0])}</strong> · ${c.data}</div></div>`).join('')
             :'<div style="font-size:12px;color:var(--txts)">Nenhum comentário ainda.</div>'}
         </div>
         <div style="display:flex;gap:8px">
@@ -5282,7 +5300,7 @@ async function adicionarComentOrcWallbox(id){
   const inp=document.getElementById('orcw-coment-input-'+id);
   const texto=(inp?.value||'').trim();
   if(!texto)return;
-  const coment={texto,autor:usuarioAtual?.displayName||usuarioAtual?.email||'?',data:new Date().toLocaleString('pt-BR')};
+  const coment={texto,autor:document.getElementById('usr-nome')?.textContent||usuarioAtual?.email||'?',data:new Date().toLocaleString('pt-BR')};
   const o=ORCAMENTOS_WALLBOX.find(x=>x.id===id);
   const lista=[...(o?.comentarios||[]),coment];
   try{
@@ -6098,7 +6116,7 @@ function renderOrcamentos(){
       <div id="orc-coment-${o.id}" style="display:none;border-top:1px solid #e4e3dc;padding:14px 16px">
         <div id="orc-coment-lista-${o.id}" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
           ${(o.comentarios||[]).length?
-            (o.comentarios).map(c=>`<div style="background:#fff;border:1px solid #e4e3dc;border-radius:8px;padding:8px 12px"><div style="font-size:12px;color:#333">${c.texto}</div><div style="font-size:10px;color:#aaa;margin-top:4px">${c.autor} · ${c.data}</div></div>`).join('')
+            (o.comentarios).map(c=>`<div style="background:#fff;border:1px solid #e4e3dc;border-radius:8px;padding:8px 12px"><div style="font-size:12px;color:#333">${escHtml(c.texto)}</div><div style="font-size:10px;color:#aaa;margin-top:4px">✍ <strong>${escHtml(String(c.autor||'?').split('@')[0])}</strong> · ${c.data}</div></div>`).join('')
             :'<div style="font-size:12px;color:var(--txts)">Nenhum comentário ainda.</div>'}
         </div>
         <div style="display:flex;gap:8px">
@@ -6160,7 +6178,7 @@ async function adicionarComentOrc(id){
   const inp=document.getElementById('orc-coment-input-'+id);
   const texto=(inp?.value||'').trim();
   if(!texto)return;
-  const coment={texto,autor:usuarioAtual?.displayName||usuarioAtual?.email||'?',data:new Date().toLocaleString('pt-BR')};
+  const coment={texto,autor:document.getElementById('usr-nome')?.textContent||usuarioAtual?.email||'?',data:new Date().toLocaleString('pt-BR')};
   const o=ORCAMENTOS.find(x=>x.id===id);
   const lista=[...(o?.comentarios||[]),coment];
   try{
