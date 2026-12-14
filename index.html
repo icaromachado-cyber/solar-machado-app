@@ -1125,7 +1125,7 @@ tr:hover td{background:#f8f9fd}
       </div>
       <button onclick="fazerLogout()" style="background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:12px;flex-shrink:0">↩ Sair</button>
     </div>
-    <div style="margin-top:8px"><button id="btn-tema" onclick="alternarTema()">🌙 Tela escura</button><button id="btn-auditoria" onclick="abrirAuditoria()" style="width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;display:none;margin-bottom:6px">🕘 Auditoria</button><button id="btn-usuarios" onclick="abrirUsuarios()" style="width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;display:none">👥 Usuários</button></div>
+    <div style="margin-top:8px"><button id="btn-tema" onclick="alternarTema()">🌙 Tela escura</button><button id="btn-atualizar-todos" onclick="atualizarTodos()" style="width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;display:none;margin-bottom:6px">🔄 Atualizar todos</button><button id="btn-auditoria" onclick="abrirAuditoria()" style="width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;display:none;margin-bottom:6px">🕘 Auditoria</button><button id="btn-usuarios" onclick="abrirUsuarios()" style="width:100%;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.6);border-radius:6px;padding:5px;cursor:pointer;font-size:10px;display:none">👥 Usuários</button></div>
     <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);text-align:center;font-size:9px;color:rgba(255,255,255,.25)">Desenvolvido por Ícaro Machado</div>
   </div>
 </aside>
@@ -2559,6 +2559,7 @@ function initFirebaseListeners() {
   // Carregar tabela de preços do Firestore
   carregarTabelaFirestore();
   carregarTabelaAmpliacaoFirestore();
+  ouvirAtualizacaoForcada();
   initAgendaListener();
   initOrcamentosListener();
   initOrcamentosWallboxListener();
@@ -4322,7 +4323,7 @@ auth.onAuthStateChanged(async user=>{
     const ADMINS = ['icarocaio18@gmail.com','shelydamachado@solarmachadoeng.com.br','brendavirna@hotmail.com','projetos@solarmachado.com.br'];
     isAdmin = ADMINS.includes(user.email);
     if (isAdmin) {
-      document.getElementById('btn-usuarios').style.display = 'block'; { const btnAud = document.getElementById('btn-auditoria'); if (btnAud && _ehDonoAuditoria()) btnAud.style.display = 'block'; }
+      document.getElementById('btn-usuarios').style.display = 'block'; { const btnAud = document.getElementById('btn-auditoria'); if (btnAud && _ehDonoAuditoria()) btnAud.style.display = 'block'; const btnAt = document.getElementById('btn-atualizar-todos'); if (btnAt) btnAt.style.display = _ehDonoAuditoria() ? 'block' : 'none'; }
       const btnTabI = document.getElementById('btn-editar-tabela');
       if (btnTabI) btnTabI.style.display = 'block';
       const btnCorr = document.getElementById('btn-corrigir-atrasadas');
@@ -4372,7 +4373,7 @@ auth.onAuthStateChanged(async user=>{
       document.getElementById('usr-email-display').textContent = user.email;
 
       if (isAdmin) {
-        document.getElementById('btn-usuarios').style.display = 'block'; { const btnAud = document.getElementById('btn-auditoria'); if (btnAud && _ehDonoAuditoria()) btnAud.style.display = 'block'; }
+        document.getElementById('btn-usuarios').style.display = 'block'; { const btnAud = document.getElementById('btn-auditoria'); if (btnAud && _ehDonoAuditoria()) btnAud.style.display = 'block'; const btnAt = document.getElementById('btn-atualizar-todos'); if (btnAt) btnAt.style.display = _ehDonoAuditoria() ? 'block' : 'none'; }
         const btnTabI = document.getElementById('btn-editar-tabela');
         if (btnTabI) btnTabI.style.display = 'block';
       }
@@ -4404,6 +4405,44 @@ auth.onAuthStateChanged(async user=>{
     pararIdleTimer();
   }
 });
+
+// ══ ATUALIZAR TODOS (botão só do dono) ══
+// config/app: recarregarEm = telas abertas recarregam; sairEm = sessões iniciadas antes disso pedem login.
+let _pararOuvirApp=null, _recarregarBase=null;
+function ouvirAtualizacaoForcada(){
+  if(_pararOuvirApp) _pararOuvirApp();
+  _pararOuvirApp=db.collection('config').doc('app').onSnapshot(async doc=>{
+    const d=doc.data()||{}, rec=d.recarregarEm||0;
+    const entrou=Date.parse(auth.currentUser?.metadata?.lastSignInTime||'');
+    const sair=!_ehDonoAuditoria()&&d.sairEm&&entrou&&entrou<d.sairEm;
+    // A primeira leitura só guarda o ponto de partida: quem acabou de abrir já está atualizado.
+    const pediu=_recarregarBase!==null&&rec>_recarregarBase;
+    if(_recarregarBase===null||!doc.metadata?.fromCache) _recarregarBase=rec;
+    if(sair) await auth.signOut();
+    if(pediu) _avisarERecarregar();
+  }, ()=>{});
+}
+function _avisarERecarregar(){
+  if(document.getElementById('aviso-atualizar')) return;
+  const el=document.createElement('div'); el.id='aviso-atualizar';
+  el.style.cssText='position:fixed;left:0;right:0;top:0;z-index:100000;background:#FDC300;color:#12142b;padding:12px;text-align:center;font-size:14px;font-weight:700';
+  document.body.appendChild(el);
+  let s=30;
+  const passo=()=>{
+    if(s<=0){location.reload();return;}
+    el.textContent='🔄 O app vai atualizar em '+s+' segundos. Salve o que está fazendo.'; s--; setTimeout(passo,1000);
+  };
+  passo();
+}
+async function atualizarTodos(){
+  if(!_ehDonoAuditoria()) return;
+  if(!confirm('Atualizar todas as telas abertas do app?\n\nCada uma recebe um aviso e recarrega em 30 segundos.')) return;
+  const tambemSair=confirm('Pedir login de novo para a equipe?\n\nOK = sim, todos entram de novo\nCancelar = só atualizar a tela');
+  const agora=Date.now(), dados={recarregarEm:agora};
+  if(tambemSair) dados.sairEm=agora;
+  try{ await db.collection('config').doc('app').set(dados,{merge:true}); toast('✅ Pedido enviado para todas as telas.','ok'); }
+  catch(e){ toast('Erro: '+e.message,'er'); }
+}
 
 // ══ LOGOUT POR INATIVIDADE (15 min sem mexer na tela) ══
 const IDLE_LIMITE_MS = 15*60*1000;
