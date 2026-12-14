@@ -3332,6 +3332,18 @@ let _audLista=[], _audChave='';
 // A auditoria é visível só para o dono do sistema
 function _ehDonoAuditoria(){ return (usuarioAtual&&usuarioAtual.email||'').toLowerCase()==='icarocaio18@gmail.com'; }
 const AUD_COL={projetos:'Projeto',chamados:'Chamado',visitas:'Agenda',orcamentos:'Proposta',orcamentos_wallbox:'Orçamento Wallbox',contratos:'Contrato',agenda_leituras:'Leitura',historico_leituras:'Histórico de leitura',relatorios_equipe:'Relatório',linksUteis:'Link útil',config:'Configuração',leituras:'Leitura'};
+// Busca em páginas até juntar 200 alterações que não sejam a regravação automática da tabela de preços.
+function _audRuido(x){ return x.colecao==='config'&&(x.campos||[]).some(c=>c.campo==='versaoTabela'); }
+async function _audRecentes(col){
+  const out=[]; let q=col.orderBy('quando','desc').limit(500), ultimo=null;
+  for(let i=0;i<10&&out.length<200;i++){
+    const snap=await (ultimo?q.startAfter(ultimo):q).get();
+    out.push(...snap.docs.filter(d=>!_audRuido(d.data())));
+    if(snap.docs.length<500) break;
+    ultimo=snap.docs[snap.docs.length-1];
+  }
+  return out.slice(0,200);
+}
 async function abrirAuditoria(chave){
   if(!_ehDonoAuditoria()) return;
   _audChave=chave||'';
@@ -3341,8 +3353,8 @@ async function abrirAuditoria(chave){
   document.getElementById('mo-auditoria').classList.add('open');
   try{
     const col=db.collection('auditoria');
-    const snap=chave?await col.where('chave','==',chave).limit(100).get():await col.orderBy('quando','desc').limit(200).get();
-    _audLista=snap.docs.map(d=>d.data()).sort((a,b)=>(b.quando?.toMillis?.()||0)-(a.quando?.toMillis?.()||0));
+    const docs=chave?(await col.where('chave','==',chave).limit(100).get()).docs:await _audRecentes(col);
+    _audLista=docs.map(d=>d.data()).sort((a,b)=>(b.quando?.toMillis?.()||0)-(a.quando?.toMillis?.()||0));
     if(!chave){
       const nomes=[...new Set(_audLista.map(x=>x.nome).filter(Boolean))].sort();
       const cols=[...new Set(_audLista.map(x=>x.colecao).filter(Boolean))].sort();
@@ -4683,6 +4695,13 @@ function popularResponsaveis(valorInicial){
 }
 // ══ TABELA PREÇOS ══
 const TABELA_VERSAO_ATUAL='2026-12-14';
+// A migração da tabela só AVANÇA a versão e roda uma vez por aparelho aberto. Com "diferente de",
+// duas telas em versões diferentes regravavam a tabela uma por cima da outra sem parar.
+const _tabMigrou={};
+function _deveMigrarTabela(doc,id){
+  if(!isAdmin||_tabMigrou[id]||String(doc.data()?.versaoTabela||'')>=TABELA_VERSAO_ATUAL) return false;
+  return (_tabMigrou[id]=true);
+}
 function carregarTabelaFirestore(){
   const ref=db.collection('config').doc('tabela_precos');
   ref.onSnapshot(async doc=>{
@@ -4700,7 +4719,7 @@ function carregarTabelaFirestore(){
       }
       // Migração automática (uma vez só): aplica a tabela de preços atualizada do código
       // se o Firebase ainda não tem essa versão salva. Não roda de novo depois.
-      if(isAdmin && doc.data()?.versaoTabela!==TABELA_VERSAO_ATUAL){
+      if(_deveMigrarTabela(doc,'principal')){
         await ref.set({itens:TABELA_SOLAR,versaoTabela:TABELA_VERSAO_ATUAL,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
         window.TABELA_SOLAR=[...TABELA_SOLAR];
       }
@@ -4715,7 +4734,7 @@ function carregarTabelaAmpliacaoFirestore(){
   ref.onSnapshot(async doc=>{
     try{
       if(doc.exists && doc.data().itens?.length) window.TABELA_INVERSOR_MAIOR=[...doc.data().itens];
-      if(isAdmin && doc.data()?.versaoTabela!==TABELA_VERSAO_ATUAL){
+      if(_deveMigrarTabela(doc,'ampliacao')){
         await ref.set({itens:TABELA_INVERSOR_MAIOR,versaoTabela:TABELA_VERSAO_ATUAL,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
         window.TABELA_INVERSOR_MAIOR=[...TABELA_INVERSOR_MAIOR];
       }
