@@ -853,6 +853,14 @@ tr:hover td{background:#f8f9fd}
           </div>
         </div>
       </div>
+      <div style="background:#e8f8ef;border:1px solid #9fdcc3;border-radius:8px;padding:12px 16px;margin-bottom:14px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button type="button" id="btn-imp-google" onclick="importarDoGoogle()" style="background:#1D9E75;color:#fff;border:none;border-radius:7px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer">⬇ Importar do Google</button>
+          <button type="button" onclick="configurarGoogle()" style="background:none;border:1px solid #9fdcc3;color:#1a6b50;border-radius:7px;padding:8px 12px;font-size:12px;cursor:pointer">⚙ Configurar</button>
+          <span style="font-size:11px;color:#3d6b5a">Lê a planilha com a sua conta Google. Nada é gravado até você salvar.</span>
+        </div>
+        <div id="imp-google-res" style="font-size:12px;color:#1a3d2f;margin-top:8px;white-space:pre-line;max-height:180px;overflow:auto"></div>
+      </div>
       <div style="background:#f0f4ff;border:1px solid #c5d0f5;border-radius:8px;padding:12px 16px;margin-bottom:14px">
         <div style="font-size:12px;font-weight:700;color:#2E3486;margin-bottom:6px">📋 Colar da Planilha (Excel/Google Sheets)</div>
         <div style="font-size:11px;color:#5a5b6e;margin-bottom:8px">Selecione a tabela inteira na planilha (colunas de GERAÇÃO REAL até Baixar Até), copie e cole aqui embaixo. Não precisa digitar nada.</div>
@@ -5771,6 +5779,138 @@ function _parseNumBR(str){
   s=s.replace(/\./g,'').replace(',','.');
   const n=parseFloat(s);
   return isNaN(n)?0:(neg?-n:n);
+}
+// ══ IMPORTAR TABELA DO GOOGLE DRIVE ══
+// O ID do cliente OAuth e o da planilha ficam em config/google (não no código, que é público).
+let _googleCfg=null;
+function _carregarScript(src){
+  return new Promise((ok,erro)=>{
+    if(document.querySelector('script[src="'+src+'"]')) return ok();
+    const e=document.createElement('script'); e.src=src; e.onload=ok;
+    e.onerror=()=>{e.remove();erro(new Error('Não carregou '+src));};
+    document.head.appendChild(e);
+  });
+}
+async function _prepararGoogle(){
+  const d=await db.collection('config').doc('google').get();
+  _googleCfg=d.exists?d.data():{};
+  await _carregarScript('https://accounts.google.com/gsi/client');
+  await _carregarScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
+}
+async function configurarGoogle(){
+  if(!isAdmin){toast('Só administrador pode configurar.','er');return;}
+  try{
+    const d=await db.collection('config').doc('google').get(), atual=d.exists?d.data():{};
+    const clientId=prompt('ID do cliente OAuth (termina em .apps.googleusercontent.com):',atual.clientId||'');
+    if(clientId===null) return;
+    const link=prompt('Link da planilha de preços no Google:',atual.planilhaId?'https://docs.google.com/spreadsheets/d/'+atual.planilhaId:'');
+    if(link===null) return;
+    const planilhaId=(link.match(/\/d\/([\w-]+)/)||[])[1]||link.trim();
+    if(!/\.apps\.googleusercontent\.com$/.test(clientId.trim())||!planilhaId){toast('Confira o ID do cliente e o link.','er');return;}
+    await db.collection('config').doc('google').set({clientId:clientId.trim(),planilhaId});
+    _googleCfg={clientId:clientId.trim(),planilhaId};
+    toast('✅ Google configurado!','ok');
+  }catch(e){toast('Erro: '+e.message,'er');}
+}
+function _tokenGoogle(clientId){
+  return new Promise((ok,erro)=>{
+    google.accounts.oauth2.initTokenClient({
+      client_id:clientId,
+      scope:'https://www.googleapis.com/auth/drive.readonly',
+      callback:r=>r.access_token?ok(r.access_token):erro(new Error(r.error||'Login não autorizado')),
+      error_callback:e=>erro(new Error(e.type==='popup_closed'?'Login cancelado':'O navegador bloqueou a janela do Google. Libere pop-ups e tente de novo.'))
+    }).requestAccessToken();
+  });
+}
+async function _baixarPlanilha(id,token){
+  const api='https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id);
+  const pega=async url=>{
+    const r=await fetch(url,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+    if(!r.ok) throw new Error(r.status===404?'Essa conta Google não tem acesso à planilha.':'Google respondeu '+r.status+'. Confira se a API do Drive está ativada.');
+    return r;
+  };
+  const meta=await (await pega(api+'?fields=mimeType&supportsAllDrives=true')).json();
+  const url=meta.mimeType==='application/vnd.google-apps.spreadsheet'
+    ?api+'/export?mimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    :api+'?alt=media&supportsAllDrives=true';
+  return (await pega(url)).arrayBuffer();
+}
+// linhas = matriz da aba. Devolve os kits normais e os de ampliação; acha as colunas pelo cabeçalho.
+function _lerTabelaPrecos(linhas){
+  const n=v=>String(v??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
+  const h=linhas.findIndex(l=>l.some(c=>n(c)==='KWH')&&l.some(c=>n(c)==='TOTAL'));
+  if(h<0) throw new Error('Não achei o cabeçalho com KWH e TOTAL na planilha.');
+  const cab=[...linhas[h]].map(n);
+  const col=(nome,teste)=>{const i=cab.findIndex(teste);if(i<0)throw new Error('Falta a coluna '+nome+' na planilha.');return i;};
+  const c={
+    kwh:col('KWH',t=>t==='KWH'), wpMod:col('POT PLACA',t=>t.startsWith('POT PLACA')),
+    nMod:col('Nº PLACA',t=>/^N.{0,2}\s*PLACA/.test(t)), potInv:col('Potência Inversor',t=>t.startsWith('POTENCIA INVERSOR')),
+    kwp:col('KWP',t=>t==='KWP'), kit:col('KIT',t=>t.startsWith('KIT')),
+    total:col('TOTAL',t=>t==='TOTAL'), baixarAte:col('Baixar Até',t=>t.startsWith('BAIXAR'))
+  };
+  // célula numérica vem pronta; se for texto, aceita "11.000,00", "11,000.00" e "620.00"
+  const num=v=>{
+    if(typeof v==='number') return v;
+    let t=String(v??'').replace(/[^\d,.-]/g,'');
+    const dec=Math.max(t.lastIndexOf(','),t.lastIndexOf('.'));
+    if(dec>=0){const depois=t.slice(dec+1); t=depois.length===3?t.replace(/[,.]/g,''):t.slice(0,dec).replace(/[,.]/g,'')+'.'+depois;}
+    return parseFloat(t)||0;
+  };
+  const normal=[], ampliacao=[]; let destino=normal;
+  for(const l of linhas.slice(h+1)){
+    const texto=n(l.join(' '));
+    if(texto.includes('AMPLIACAO')){destino=ampliacao;continue;}
+    if(texto.includes('PROPOSTA')||texto.includes('TABELA DE PRECOS')) break; // propostas avulsas e tabelas antigas
+    const k={};
+    for(const campo in c) k[campo]=num(l[c[campo]]);
+    if(!(k.kwh>0)||!(k.total>0)) continue;
+    k.kwp=Math.round(k.kwp*10)/10;
+    for(const campo of ['kit','total','baixarAte']) k[campo]=Math.round(k[campo]*100)/100;
+    destino.push(k);
+  }
+  if(!normal.length) throw new Error('Nenhuma linha de preço reconhecida.');
+  normal.sort((a,b)=>a.kwh-b.kwh); ampliacao.sort((a,b)=>a.kwh-b.kwh);
+  return {normal,ampliacao};
+}
+function _diferencasPrecos(nome,antes,depois){
+  const rs=v=>'R$ '+Number(v||0).toLocaleString('pt-BR'), out=[];
+  depois.forEach(d=>{
+    const a=antes.find(x=>x.kwh===d.kwh);
+    if(!a){out.push(nome+' '+d.kwh+' kWh: linha nova, '+rs(d.total));return;}
+    const m=[];
+    if(a.total!==d.total) m.push('total '+rs(a.total)+' → '+rs(d.total));
+    if(a.baixarAte!==d.baixarAte) m.push('baixar até '+rs(a.baixarAte)+' → '+rs(d.baixarAte));
+    if(a.kit!==d.kit) m.push('kit '+rs(a.kit)+' → '+rs(d.kit));
+    if(['wpMod','nMod','potInv','kwp'].some(x=>a[x]!==d[x])) m.push('equipamento alterado');
+    if(m.length) out.push(nome+' '+d.kwh+' kWh: '+m.join(', '));
+  });
+  antes.filter(a=>!depois.some(d=>d.kwh===a.kwh)).forEach(a=>out.push(nome+' '+a.kwh+' kWh: sai da tabela'));
+  return out;
+}
+async function importarDoGoogle(){
+  const res=document.getElementById('imp-google-res'), bt=document.getElementById('btn-imp-google');
+  try{
+    // A janela do Google só abre logo após o clique: na primeira vez carrega tudo e pede um novo clique.
+    if(!_googleCfg?.clientId||!window.google?.accounts||!window.XLSX){
+      bt.disabled=true; res.textContent='Preparando…';
+      await _prepararGoogle(); bt.disabled=false;
+      res.textContent=_googleCfg.clientId?'Pronto. Clique em "Importar do Google" mais uma vez.':'Falta configurar: clique em ⚙ Configurar.';
+      return;
+    }
+    const token=await _tokenGoogle(_googleCfg.clientId);
+    bt.disabled=true; res.textContent='Lendo a planilha…';
+    const wb=XLSX.read(await _baixarPlanilha(_googleCfg.planilhaId,token),{type:'array'});
+    const aba=wb.SheetNames.find(x=>/solplanet/i.test(x))||wb.SheetNames[0];
+    const {normal,ampliacao}=_lerTabelaPrecos(XLSX.utils.sheet_to_json(wb.Sheets[aba],{header:1,defval:'',raw:true}));
+    const dif=_diferencasPrecos('Kit',window.TABELA_SOLAR||TABELA_SOLAR,normal)
+      .concat(ampliacao.length?_diferencasPrecos('Ampliação',window.TABELA_INVERSOR_MAIOR||TABELA_INVERSOR_MAIOR,ampliacao):[]);
+    window.TABELA_SOLAR=normal; renderEditarTabela();
+    if(ampliacao.length){window.TABELA_INVERSOR_MAIOR=ampliacao;renderEditarTabelaAmpliacao();}
+    res.textContent='Aba "'+aba+'": '+normal.length+' kits e '+ampliacao.length+' de ampliação lidos.\n'
+      +(ampliacao.length?'':'⚠ Bloco de ampliação não encontrado: essa tabela foi mantida.\n')
+      +(dif.length?dif.join('\n')+'\n\nConfira e salve a tabela para valer para todos.':'Nenhuma diferença em relação à tabela atual.');
+  }catch(e){ res.textContent='⚠ '+e.message; }
+  finally{ bt.disabled=false; }
 }
 function importarTabelaColada(){
   const texto=document.getElementById('tabela-colar')?.value||'';
