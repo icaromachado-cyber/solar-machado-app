@@ -6917,6 +6917,7 @@ function _abrirModalRegistroLeitura(){
   const d=_regLeituraData;
   document.getElementById('rl-modal-title').textContent='📊 Registrar Leitura';
   document.getElementById('rl-btn-salvar').textContent='💾 Salvar Leitura';
+  document.getElementById('rl-btn-salvar').disabled=false;
   document.getElementById('rl-ben-fields').style.display=d.isBen?'block':'none';
   document.getElementById('rl-geracao-wrap').style.display=d.isBen?'none':'flex';
   document.getElementById('rl-compensado').value='';
@@ -6955,6 +6956,15 @@ async function salvarRegistroLeitura(){
   }
   const payload={ucId:d.ucId, uc:d.uc||'', cliente:d.cliente||d.nome, nomeTitular:d.nome,
     data, geracao, consumo, valor, obs, compensado, credito, proximaLeitura:proxStr, isBen:d.isBen||false};
+  if(d.salvando) return; // segundo clique não pode gravar a leitura duas vezes
+  d.salvando=true;
+  const bt=document.getElementById('rl-btn-salvar'), rotuloBt=bt.textContent;
+  bt.disabled=true; bt.textContent='⏳ Salvando…';
+  // O Firestore não dá erro quando o banco demora: só não responde. Avisa para ninguém achar que salvou.
+  const demora=setTimeout(()=>{
+    if(_regLeituraData===d) bt.textContent='⏳ Aguardando o banco…';
+    toast('⚠ Ainda não salvou. Não feche o app; confira a internet e anote os dados.','er');
+  },8000);
   try{
     if(d.editId){
       await db.collection('historico_leituras').doc(d.editId).update({
@@ -6974,12 +6984,17 @@ async function salvarRegistroLeitura(){
       }
       toast('✅ Leitura registrada!','ok');
     }
+    if(_regLeituraData!==d){ toast('✅ Leitura de '+d.nome+' salva.','ok'); return; } // já abriu outra tela
     closeMo('mo-reg-leitura');
     if(_histClienteId){
       document.getElementById('mo-hist-cliente')?.classList.add('open');
       renderHistoricoClienteModal(_histClienteId);
     }
   }catch(e){toast('Erro: '+e.message,'er');}
+  finally{
+    clearTimeout(demora); d.salvando=false;
+    if(_regLeituraData===d){ bt.disabled=false; bt.textContent=rotuloBt; }
+  }
 }
 
 function toggleHistLeitura(id){
