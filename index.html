@@ -4403,42 +4403,44 @@ function pararIdleTimer(){ if(_idleTimer){clearTimeout(_idleTimer); _idleTimer=n
 });
 // ══ TABELA DE PREÇOS ══
 const TABELA_SOLAR = [
+  // Atualizado em 14/12/2026 — Fonte: planilha tabela teste app.xlsx (aba "Tabela Solplanet", data 14/12/2026)
   // Atualizado em 01/09/2026 — Fonte: tabela teste app (1)d.pdf — Solar Machado
   // Atualizado em 17/10/2026 — Fonte: tabela teste app.xlsx (aba "Tabela Solplanet"), Drive — Data da planilha: 05/10/2026
   // Atualizado em 09/11/2026 — Fonte: planilha interna (Google Sheets) colada pelo Ícaro — Data da planilha: 06/11/2026
   // Inversor SOLPLANET · Módulo RENE PV 620Wp
   // Atualizado em 07/12/2026 — Fonte: planilha tabela teste app.xlsx (aba "Tabela Solplanet", data da planilha 23/11/2026) — Rene PV 620Wp
-  {kwh:450, wpMod:620, nMod:6, potInv:3, kwp:3.7, kit:6300, total:10500, baixarAte:9500},
-  {kwh:500, wpMod:620, nMod:7, potInv:3, kwp:4.3, kit:6900, total:11500, baixarAte:10500},
-  {kwh:600, wpMod:620, nMod:8, potInv:6, kwp:5.0, kit:8000, total:13500, baixarAte:12500},
-  {kwh:700, wpMod:620, nMod:10, potInv:6, kwp:6.2, kit:9600, total:15000, baixarAte:14000},
-  {kwh:800, wpMod:620, nMod:11, potInv:6, kwp:6.8, kit:10200, total:15500, baixarAte:14500},
-  {kwh:900, wpMod:620, nMod:12, potInv:6, kwp:7.4, kit:10900, total:16500, baixarAte:15500},
-  {kwh:1000, wpMod:620, nMod:13, potInv:6, kwp:8.1, kit:11800, total:18500, baixarAte:17500},
-  {kwh:1200, wpMod:620, nMod:16, potInv:7.5, kwp:9.9, kit:14900, total:21500, baixarAte:20500},
-  {kwh:1300, wpMod:620, nMod:17, potInv:7.5, kwp:10.5, kit:15800, total:22500, baixarAte:21500},
-  {kwh:1500, wpMod:620, nMod:20, potInv:9.1, kwp:12.4, kit:18000, total:25000, baixarAte:24000},
-  {kwh:1800, wpMod:620, nMod:24, potInv:9.1, kwp:14.9, kit:20800, total:28500, baixarAte:27500},
-  {kwh:2000, wpMod:620, nMod:26, potInv:9.1, kwp:16.1, kit:22400, total:31000, baixarAte:30000},
-  {kwh:2200, wpMod:620, nMod:29, potInv:12, kwp:18.0, kit:24600, total:34000, baixarAte:33000},
-  {kwh:2500, wpMod:620, nMod:32, potInv:20, kwp:19.8, kit:27400, total:37000, baixarAte:36000},
-  {kwh:3000, wpMod:620, nMod:39, potInv:20, kwp:24.2, kit:32400, total:44500, baixarAte:43500},
-  {kwh:3500, wpMod:620, nMod:45, potInv:20, kwp:27.9, kit:36800, total:49500, baixarAte:48500}
+  {kwh:450, wpMod:620, nMod:6, potInv:3, kwp:3.7, kit:5900, total:10500, baixarAte:9500},
+  {kwh:500, wpMod:620, nMod:7, potInv:3, kwp:4.3, kit:6500, total:11000, baixarAte:10000},
+  {kwh:600, wpMod:620, nMod:8, potInv:6, kwp:5.0, kit:7600, total:13000, baixarAte:12000},
+  {kwh:700, wpMod:620, nMod:10, potInv:6, kwp:6.2, kit:9000, total:14500, baixarAte:13500},
+  {kwh:800, wpMod:620, nMod:11, potInv:6, kwp:6.8, kit:9600, total:15000, baixarAte:14000},
+  {kwh:900, wpMod:620, nMod:12, potInv:6, kwp:7.4, kit:10200, total:16000, baixarAte:15000},
+  {kwh:1000, wpMod:620, nMod:13, potInv:6, kwp:8.1, kit:11100, total:17500, baixarAte:16500},
+  {kwh:1200, wpMod:620, nMod:16, potInv:7.5, kwp:9.9, kit:14000, total:20500, baixarAte:19500},
+  {kwh:1300, wpMod:620, nMod:17, potInv:7.5, kwp:10.5, kit:14800, total:21500, baixarAte:20500},
+  {kwh:1500, wpMod:620, nMod:20, potInv:9.1, kwp:12.4, kit:16900, total:24000, baixarAte:23000},
+  {kwh:1800, wpMod:620, nMod:24, potInv:9.1, kwp:14.9, kit:19600, total:27000, baixarAte:26000},
+  {kwh:2000, wpMod:620, nMod:26, potInv:9.1, kwp:16.1, kit:21100, total:30000, baixarAte:29000},
+  {kwh:2200, wpMod:620, nMod:29, potInv:12, kwp:18.0, kit:23100, total:32500, baixarAte:31500},
+  {kwh:2500, wpMod:620, nMod:32, potInv:20, kwp:19.8, kit:25700, total:35000, baixarAte:34000},
+  {kwh:3000, wpMod:620, nMod:39, potInv:20, kwp:24.2, kit:30500, total:42500, baixarAte:41500},
+  {kwh:3500, wpMod:620, nMod:45, potInv:20, kwp:27.9, kit:34600, total:47500, baixarAte:46500}
 ];
 // ══ TABELA DE KITS PARA AMPLIAÇÃO (inversor maior, entradas livres p/ ampliação futura) ══
 // Atualizado em 09/11/2026 — Fonte: planilha interna (Google Sheets) colada pelo Ícaro — Data da planilha: 06/11/2026
 const TABELA_INVERSOR_MAIOR = [
+  // Atualizado em 14/12/2026 — Fonte: planilha tabela teste app.xlsx (aba "Tabela Solplanet", data 14/12/2026)
   // Atualizado em 07/12/2026 — Fonte: planilha tabela teste app.xlsx ("Kits para Ampliação") — Rene PV 620Wp
-  {kwh:600, wpMod:620, nMod:8, potInv:7.5, kwp:5.0, kit:9200, total:14000, baixarAte:13000},
-  {kwh:700, wpMod:620, nMod:10, potInv:7.5, kwp:6.2, kit:10800, total:15500, baixarAte:14500},
-  {kwh:800, wpMod:620, nMod:11, potInv:7.5, kwp:6.8, kit:11400, total:16500, baixarAte:15500},
-  {kwh:900, wpMod:620, nMod:12, potInv:7.5, kwp:7.4, kit:12000, total:17000, baixarAte:16000},
-  {kwh:1000, wpMod:620, nMod:13, potInv:7.5, kwp:8.1, kit:13000, total:18500, baixarAte:17500},
-  {kwh:1200, wpMod:620, nMod:16, potInv:9.1, kwp:9.9, kit:15200, total:22000, baixarAte:21000},
-  {kwh:1300, wpMod:620, nMod:17, potInv:9.1, kwp:10.5, kit:16100, total:23000, baixarAte:22000},
-  {kwh:1500, wpMod:620, nMod:20, potInv:12, kwp:12.4, kit:17900, total:25000, baixarAte:24000},
-  {kwh:1800, wpMod:620, nMod:24, potInv:12, kwp:14.9, kit:20800, total:28500, baixarAte:27500},
-  {kwh:2000, wpMod:620, nMod:26, potInv:12, kwp:16.1, kit:22300, total:31000, baixarAte:30000}
+  {kwh:600, wpMod:620, nMod:8, potInv:7.5, kwp:5.0, kit:8700, total:13500, baixarAte:12500},
+  {kwh:700, wpMod:620, nMod:10, potInv:7.5, kwp:6.2, kit:10100, total:15000, baixarAte:14000},
+  {kwh:800, wpMod:620, nMod:11, potInv:7.5, kwp:6.8, kit:10700, total:15500, baixarAte:14500},
+  {kwh:900, wpMod:620, nMod:12, potInv:7.5, kwp:7.4, kit:11300, total:16500, baixarAte:15500},
+  {kwh:1000, wpMod:620, nMod:13, potInv:7.5, kwp:8.1, kit:12200, total:17500, baixarAte:16500},
+  {kwh:1200, wpMod:620, nMod:16, potInv:9.1, kwp:9.9, kit:14200, total:21000, baixarAte:20000},
+  {kwh:1300, wpMod:620, nMod:17, potInv:9.1, kwp:10.5, kit:15100, total:22000, baixarAte:21000},
+  {kwh:1500, wpMod:620, nMod:20, potInv:12, kwp:12.4, kit:16900, total:24000, baixarAte:23000},
+  {kwh:1800, wpMod:620, nMod:24, potInv:12, kwp:14.9, kit:19500, total:27000, baixarAte:26000},
+  {kwh:2000, wpMod:620, nMod:26, potInv:12, kwp:16.1, kit:21000, total:29500, baixarAte:28500}
 ];
 // Tabela real de fatores do cartão de crédito (maquininha) — total_a_cobrar = Valor Total × fator(n)
 // Reverse-engenheirada a partir de dois cenários reais (receber R$40.000 e R$51.000): o fator bate
@@ -4672,7 +4674,7 @@ function popularResponsaveis(valorInicial){
   carregarEquipe(lista=>{_renderResps(lista, primeira?marcados:_respsMarcados());primeira=false;});
 }
 // ══ TABELA PREÇOS ══
-const TABELA_VERSAO_ATUAL='2026-12-07';
+const TABELA_VERSAO_ATUAL='2026-12-14';
 function carregarTabelaFirestore(){
   const ref=db.collection('config').doc('tabela_precos');
   ref.onSnapshot(async doc=>{
