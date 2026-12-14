@@ -3334,15 +3334,14 @@ function _ehDonoAuditoria(){ return (usuarioAtual&&usuarioAtual.email||'').toLow
 const AUD_COL={projetos:'Projeto',chamados:'Chamado',visitas:'Agenda',orcamentos:'Proposta',orcamentos_wallbox:'Orçamento Wallbox',contratos:'Contrato',agenda_leituras:'Leitura',historico_leituras:'Histórico de leitura',relatorios_equipe:'Relatório',linksUteis:'Link útil',config:'Configuração',leituras:'Leitura'};
 // Busca em páginas até juntar 200 alterações que não sejam a regravação automática da tabela de preços.
 function _audRuido(x){ return x.colecao==='config'&&(x.campos||[]).some(c=>c.campo==='versaoTabela'); }
+// Busca por tipo de registro (não exige índice novo) e ordena aqui: assim o ruído não esconde nada.
+let _audUltimoRuido=null;
 async function _audRecentes(col){
-  const out=[]; let q=col.orderBy('quando','desc').limit(500), ultimo=null;
-  for(let i=0;i<10&&out.length<200;i++){
-    const snap=await (ultimo?q.startAfter(ultimo):q).get();
-    out.push(...snap.docs.filter(d=>!_audRuido(d.data())));
-    if(snap.docs.length<500) break;
-    ultimo=snap.docs[snap.docs.length-1];
-  }
-  return out.slice(0,200);
+  const tipos=Object.keys(AUD_COL).filter(t=>t!=='config');
+  const [ultima,...porTipo]=await Promise.all([col.orderBy('quando','desc').limit(1).get(),...tipos.map(t=>col.where('colecao','==',t).get())]);
+  const u=ultima.docs[0]?.data();
+  _audUltimoRuido=u&&_audRuido(u)?u.quando?.toDate?.()||null:null;
+  return porTipo.flatMap(s=>s.docs).sort((a,b)=>(b.data().quando?.toMillis?.()||0)-(a.data().quando?.toMillis?.()||0)).slice(0,200);
 }
 async function abrirAuditoria(chave){
   if(!_ehDonoAuditoria()) return;
@@ -3374,7 +3373,8 @@ function renderAuditoria(){
   const el=document.getElementById('aud-corpo');
   if(!l.length){ el.innerHTML='<div style="color:var(--txts)">Nenhuma alteração registrada ainda.</div>'; return; }
   const COR={criou:'#1D9E75',editou:'#2E3486',gravou:'#2E3486',excluiu:'#D85A30'};
-  el.innerHTML=l.map(x=>{
+  const aviso=!_audChave&&_audUltimoRuido?'<div style="background:#fff8e0;border:1px solid #fac775;border-radius:8px;padding:9px 12px;color:#633806;font-size:12px">A alteração mais recente de todas é uma regravação automática da tabela de preços, em '+_audUltimoRuido.toLocaleString('pt-BR')+'.</div>':'';
+  el.innerHTML=aviso+l.map(x=>{
     const d=x.quando?.toDate?x.quando.toDate():null;
     const dt=d?d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
     const cs=(x.campos||[]).map(c=>c.de!==undefined?escHtml(c.campo)+': <span style="color:#888">'+escHtml(c.de)+'</span> → <strong>'+escHtml(c.para)+'</strong>':escHtml(c.campo)).join(' · ');
